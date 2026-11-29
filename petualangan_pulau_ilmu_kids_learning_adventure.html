@@ -1,0 +1,2531 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+    <meta name="description" content="Petualangan Pulau Ilmu – Game Edukasi Interaktif Anak SD Kelas 1–6 (Matematika, Bahasa Indonesia, Sains, dan Pengetahuan Umum). 100% Aman, Offline-Ready, dan Bebas Iklan.">
+    <meta name="theme-color" content="#38bdf8">
+    <meta property="og:title" content="Petualangan Pulau Ilmu – Kids Learning Adventure">
+    <meta property="og:description" content="Game edukasi interaktif untuk anak SD kelas 1–6. Jelajahi 4 pulau pembelajaran, kumpulkan bintang, dan raih piala juara!">
+    <meta property="og:type" content="website">
+    <title>Petualangan Pulau Ilmu – Kids Learning Adventure</title>
+    <!-- Embedded SVG Favicon (Self-contained, no external icon file needed) -->
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='48' fill='%2338bdf8'/%3E%3Cpath d='M10 72 Q50 58 90 72 L90 95 L10 95 Z' fill='%230284c7'/%3E%3Cellipse cx='50' cy='68' rx='30' ry='12' fill='%23facc15'/%3E%3Cpath d='M32 65 Q50 42 68 65 Z' fill='%2322c55e'/%3E%3Ccircle cx='74' cy='26' r='10' fill='%23fde047'/%3E%3C/svg%3E">
+    <style>
+        /* ==========================================================================
+           1. RESET & SYSTEM DESIGN TOKENS (OFFLINE-FIRST TYPOGRAPHY & COLORS)
+           ========================================================================== */
+        :root {
+            --bg-sky-top: #38bdf8;
+            --bg-sky-bottom: #bae6fd;
+            --bg-ocean: #0284c7;
+            --card-bg: #ffffff;
+            --text-dark: #1e293b;
+            --text-muted: #64748b;
+            
+            /* Warna Tema Pulau */
+            --math-primary: #f59e0b;
+            --math-dark: #b45309;
+            --math-light: #fef3c7;
+            
+            --lang-primary: #10b981;
+            --lang-dark: #047857;
+            --lang-light: #d1fae5;
+            
+            --sci-primary: #8b5cf6;
+            --sci-dark: #5b21b6;
+            --sci-light: #ede9fe;
+            
+            --gk-primary: #ef4444;
+            --gk-dark: #b91c1c;
+            --gk-light: #fee2e2;
+
+            /* Status & UI */
+            --btn-primary: #2563eb;
+            --btn-primary-shadow: #1d4ed8;
+            --btn-success: #16a34a;
+            --btn-success-shadow: #15803d;
+            --btn-danger: #dc2626;
+            --btn-danger-shadow: #991b1b;
+            --btn-warning: #eab308;
+            --btn-warning-shadow: #a16207;
+
+            --font-main: 'Comic Sans MS', 'Chalkboard SE', 'Trebuchet MS', 'Segoe UI', system-ui, -apple-system, sans-serif;
+            --font-ui: 'Trebuchet MS', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            --radius-xl: 28px;
+            --radius-lg: 20px;
+            --radius-md: 14px;
+            --shadow-card: 0 12px 28px rgba(15, 23, 42, 0.15);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
+
+        body {
+            font-family: var(--font-ui);
+            background: linear-gradient(180deg, var(--bg-sky-top) 0%, var(--bg-sky-bottom) 65%, var(--bg-ocean) 100%);
+            color: var(--text-dark);
+            min-height: 100vh;
+            overflow-x: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        /* ==========================================================================
+           2. ANIMATED BACKGROUND SCENERY (CLOUDS, SUN, WAVES)
+           ========================================================================== */
+        .scenery {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        .sun {
+            position: absolute;
+            top: 24px;
+            right: 32px;
+            width: 84px;
+            height: 84px;
+            background: radial-gradient(circle, #fef08a 20%, #facc15 70%, #f59e0b 100%);
+            border-radius: 50%;
+            box-shadow: 0 0 40px rgba(250, 204, 21, 0.8);
+            animation: pulseSun 4s infinite alternate ease-in-out;
+        }
+
+        .cloud {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.88);
+            border-radius: 50px;
+            animation: floatCloud linear infinite;
+        }
+        .cloud::before, .cloud::after {
+            content: '';
+            position: absolute;
+            background: inherit;
+            border-radius: 50%;
+        }
+        .cloud-1 { width: 120px; height: 40px; top: 10%; left: -140px; animation-duration: 38s; }
+        .cloud-1::before { width: 55px; height: 55px; top: -28px; left: 18px; }
+        .cloud-1::after { width: 42px; height: 42px; top: -18px; left: 60px; }
+
+        .cloud-2 { width: 150px; height: 48px; top: 22%; left: -180px; animation-duration: 52s; animation-delay: 12s; opacity: 0.75; }
+        .cloud-2::before { width: 68px; height: 68px; top: -34px; left: 25px; }
+        .cloud-2::after { width: 50px; height: 50px; top: -22px; left: 78px; }
+
+        .ocean-wave {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 200%;
+            height: 18vh;
+            background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 120' preserveAspectRatio='none'%3E%3Cpath d='M0,40 C300,100 600,0 900,50 C1050,75 1150,40 1200,40 L1200,120 L0,120 Z' fill='%230369a1' opacity='0.5'/%3E%3C/svg%3E") repeat-x;
+            background-size: 600px 100%;
+            animation: waveMove 12s linear infinite;
+        }
+
+        @keyframes pulseSun {
+            from { transform: scale(1); }
+            to { transform: scale(1.08); }
+        }
+        @keyframes floatCloud {
+            from { transform: translateX(0); }
+            to { transform: translateX(calc(100vw + 250px)); }
+        }
+        @keyframes waveMove {
+            from { transform: translateX(0); }
+            to { transform: translateX(-600px); }
+        }
+        @keyframes bounceSoft {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-8px); }
+        }
+        @keyframes popIn {
+            0% { opacity: 0; transform: scale(0.85) translateY(15px); }
+            100% { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-8px); }
+            40%, 80% { transform: translateX(8px); }
+        }
+
+        /* ==========================================================================
+           3. LAYOUT CONTAINER & TOP HUD BAR
+           ========================================================================== */
+        #app-container {
+            position: relative;
+            z-index: 10;
+            width: 100%;
+            max-width: 960px;
+            min-height: 100vh;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .top-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            padding: 10px 18px;
+            border-radius: 50px;
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.1);
+            margin-bottom: 16px;
+            border: 3px solid #ffffff;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .brand-mini {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-family: var(--font-main);
+            font-weight: 800;
+            font-size: 1.05rem;
+            color: #0369a1;
+            cursor: pointer;
+        }
+
+        .hud-stats {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .badge-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: #f1f5f9;
+            padding: 6px 14px;
+            border-radius: 30px;
+            font-weight: 700;
+            font-size: 0.9rem;
+            color: #334155;
+            border: 2px solid #e2e8f0;
+        }
+
+        .badge-star { background: #fef9c3; border-color: #fde047; color: #854d0e; }
+        .badge-coin { background: #ffedd5; border-color: #fdba74; color: #9a3412; }
+
+        .icon-btn {
+            background: #f8fafc;
+            border: 2px solid #cbd5e1;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: transform 0.15s, background 0.15s;
+        }
+        .icon-btn:hover { background: #e2e8f0; transform: scale(1.06); }
+        .icon-btn:active { transform: scale(0.95); }
+
+        /* ==========================================================================
+           4. SCREEN MANAGEMENT & CARDS
+           ========================================================================== */
+        .screen {
+            display: none;
+            flex: 1;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            animation: popIn 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+            width: 100%;
+        }
+
+        .screen.active {
+            display: flex;
+        }
+
+        .panel-card {
+            background: var(--card-bg);
+            border-radius: var(--radius-xl);
+            padding: 28px 24px;
+            width: 100%;
+            box-shadow: var(--shadow-card);
+            border: 4px solid #ffffff;
+            position: relative;
+        }
+
+        .title-hero {
+            font-family: var(--font-main);
+            font-size: clamp(1.8rem, 4.5vw, 2.8rem);
+            font-weight: 900;
+            text-align: center;
+            color: #0284c7;
+            text-shadow: 2px 3px 0px #bae6fd;
+            line-height: 1.2;
+            margin-bottom: 8px;
+        }
+
+        .subtitle-hero {
+            text-align: center;
+            font-size: clamp(0.95rem, 2.2vw, 1.15rem);
+            color: var(--text-muted);
+            margin-bottom: 24px;
+            font-weight: 600;
+        }
+
+        /* ==========================================================================
+           5. 3D TACTILE BUTTONS (KID-FRIENDLY LARGE TARGETS)
+           ========================================================================== */
+        .btn-3d {
+            font-family: var(--font-main);
+            font-size: 1.1rem;
+            font-weight: 800;
+            padding: 14px 28px;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            color: #ffffff;
+            background: var(--btn-primary);
+            box-shadow: 0 6px 0 var(--btn-primary-shadow), 0 10px 20px rgba(0, 0, 0, 0.15);
+            transition: transform 0.1s, box-shadow 0.1s, filter 0.15s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            text-decoration: none;
+        }
+        .btn-3d:hover { filter: brightness(1.06); transform: translateY(-2px); }
+        .btn-3d:active {
+            transform: translateY(4px);
+            box-shadow: 0 2px 0 var(--btn-primary-shadow), 0 4px 10px rgba(0, 0, 0, 0.15);
+        }
+
+        .btn-green { background: var(--btn-success); box-shadow: 0 6px 0 var(--btn-success-shadow), 0 10px 20px rgba(0, 0, 0, 0.15); }
+        .btn-green:active { box-shadow: 0 2px 0 var(--btn-success-shadow); }
+
+        .btn-yellow { background: #f59e0b; box-shadow: 0 6px 0 #b45309, 0 10px 20px rgba(0, 0, 0, 0.15); color: #fff; }
+        .btn-yellow:active { box-shadow: 0 2px 0 #b45309; }
+
+        .btn-purple { background: #8b5cf6; box-shadow: 0 6px 0 #5b21b6, 0 10px 20px rgba(0, 0, 0, 0.15); }
+        .btn-purple:active { box-shadow: 0 2px 0 #5b21b6; }
+
+        .btn-slate { background: #64748b; box-shadow: 0 6px 0 #334155, 0 10px 20px rgba(0, 0, 0, 0.15); }
+        .btn-slate:active { box-shadow: 0 2px 0 #334155; }
+
+        .btn-lg {
+            font-size: 1.3rem;
+            padding: 18px 36px;
+        }
+
+        /* ==========================================================================
+           6. HOME SCREEN & CHARACTER / GRADE SELECTION
+           ========================================================================== */
+        .hero-illustration {
+            display: flex;
+            justify-content: center;
+            gap: 16px;
+            margin: 10px 0 22px;
+        }
+
+        .mascot-bubble {
+            width: 86px;
+            height: 86px;
+            border-radius: 50%;
+            background: #e0f2fe;
+            border: 4px solid #38bdf8;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            animation: bounceSoft 3s infinite ease-in-out;
+            box-shadow: 0 8px 16px rgba(2, 132, 199, 0.2);
+        }
+        .mascot-bubble:nth-child(2) { animation-delay: 0.4s; background: #fef3c7; border-color: #fbbf24; }
+        .mascot-bubble:nth-child(3) { animation-delay: 0.8s; background: #dcfce7; border-color: #4ade80; }
+
+        .home-actions {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .secondary-links {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 8px;
+        }
+
+        .btn-pill-soft {
+            background: #f1f5f9;
+            border: 2px solid #cbd5e1;
+            color: #334155;
+            padding: 10px 18px;
+            border-radius: 30px;
+            font-weight: 700;
+            font-size: 0.92rem;
+            cursor: pointer;
+            transition: all 0.15s;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .btn-pill-soft:hover { background: #e2e8f0; border-color: #94a3b8; transform: translateY(-1px); }
+
+        /* Character Grid */
+        .char-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+            gap: 14px;
+            margin-bottom: 24px;
+        }
+
+        .char-card {
+            background: #f8fafc;
+            border: 3px solid #e2e8f0;
+            border-radius: var(--radius-lg);
+            padding: 16px 12px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .char-card:hover { transform: translateY(-4px); border-color: #93c5fd; }
+        .char-card.selected {
+            background: #eff6ff;
+            border-color: #2563eb;
+            box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.2);
+            transform: scale(1.03);
+        }
+        .char-avatar {
+            font-size: 3.4rem;
+            margin-bottom: 8px;
+            display: block;
+        }
+        .char-name {
+            font-family: var(--font-main);
+            font-weight: 800;
+            font-size: 1.05rem;
+            color: #1e293b;
+        }
+        .char-role {
+            font-size: 0.8rem;
+            color: #64748b;
+            margin-top: 4px;
+        }
+
+        /* Grade Grid (Kelas 1 - 6) */
+        .grade-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+        @media (max-width: 520px) {
+            .grade-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+
+        .grade-btn {
+            background: #f8fafc;
+            border: 3px solid #cbd5e1;
+            border-radius: var(--radius-md);
+            padding: 16px 12px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .grade-btn:hover { border-color: #38bdf8; transform: translateY(-2px); }
+        .grade-btn.selected {
+            background: #fef9c3;
+            border-color: #eab308;
+            box-shadow: 0 0 0 4px rgba(234, 179, 8, 0.25);
+        }
+        .grade-num {
+            font-family: var(--font-main);
+            font-size: 1.35rem;
+            font-weight: 900;
+            color: #0369a1;
+            display: block;
+        }
+        .grade-age {
+            font-size: 0.82rem;
+            color: #475569;
+            font-weight: 600;
+        }
+
+        /* ==========================================================================
+           7. ISLAND MAP SCREEN (4 LEARNING ISLANDS + LEVEL SELECTOR)
+           ========================================================================== */
+        .islands-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+        @media (max-width: 640px) {
+            .islands-grid { grid-template-columns: 1fr; }
+        }
+
+        .island-card {
+            border-radius: var(--radius-lg);
+            padding: 20px;
+            color: #ffffff;
+            position: relative;
+            overflow: hidden;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.14);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            min-height: 165px;
+        }
+        .island-card:hover { transform: translateY(-5px) scale(1.01); }
+        .island-card:active { transform: scale(0.98); }
+
+        .island-math { background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); border: 3px solid #fde68a; }
+        .island-lang { background: linear-gradient(135deg, #10b981 0%, #059669 100%); border: 3px solid #a7f3d0; }
+        .island-sci  { background: linear-gradient(135deg, #8b5cf6 0%, #6d28d9 100%); border: 3px solid #ddd6fe; }
+        .island-gk   { background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%); border: 3px solid #fecaca; }
+
+        .island-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+        .island-icon {
+            font-size: 3.1rem;
+            background: rgba(255, 255, 255, 0.22);
+            width: 68px;
+            height: 68px;
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        .island-title {
+            font-family: var(--font-main);
+            font-size: 1.3rem;
+            font-weight: 900;
+            margin-bottom: 4px;
+        }
+        .island-topics {
+            font-size: 0.85rem;
+            opacity: 0.92;
+            line-height: 1.35;
+        }
+        .island-footer {
+            margin-top: 14px;
+            padding-top: 10px;
+            border-top: 1px solid rgba(255, 255, 255, 0.28);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.88rem;
+            font-weight: 700;
+        }
+
+        /* Level Modal / Sub-panel */
+        .level-selector-box {
+            background: #f8fafc;
+            border: 3px solid #cbd5e1;
+            border-radius: var(--radius-lg);
+            padding: 20px;
+            margin-top: 12px;
+            text-align: center;
+        }
+        .level-pills {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin-top: 14px;
+        }
+        @media (max-width: 540px) {
+            .level-pills { grid-template-columns: 1fr; }
+        }
+        .level-btn {
+            background: #ffffff;
+            border: 3px solid #94a3b8;
+            border-radius: var(--radius-md);
+            padding: 14px 10px;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+        }
+        .level-btn:hover { border-color: #2563eb; background: #eff6ff; transform: translateY(-2px); }
+        .level-btn .lvl-badge { font-family: var(--font-main); font-weight: 900; font-size: 1.1rem; color: #1e293b; }
+        .level-btn .lvl-desc { font-size: 0.8rem; color: #64748b; }
+        .level-btn .lvl-stars { font-size: 1rem; margin-top: 4px; }
+
+        /* ==========================================================================
+           8. GAMEPLAY SCREEN (QUIZ ADVENTURE ENGINE)
+           ========================================================================== */
+        .quiz-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 16px;
+            flex-wrap: wrap;
+        }
+
+        .progress-track {
+            flex: 1;
+            min-width: 180px;
+            height: 20px;
+            background: #e2e8f0;
+            border-radius: 20px;
+            overflow: hidden;
+            border: 2px solid #cbd5e1;
+            position: relative;
+        }
+
+        .progress-fill {
+            height: 100%;
+            width: 10%;
+            background: linear-gradient(90deg, #22c55e, #16a34a);
+            border-radius: 20px;
+            transition: width 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .question-counter {
+            font-family: var(--font-main);
+            font-weight: 800;
+            font-size: 1rem;
+            color: #0369a1;
+            background: #e0f2fe;
+            padding: 6px 14px;
+            border-radius: 20px;
+        }
+
+        .streak-badge {
+            font-weight: 800;
+            font-size: 0.9rem;
+            color: #c2410c;
+            background: #ffedd5;
+            padding: 6px 12px;
+            border-radius: 20px;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .story-context-box {
+            background: #f0f9ff;
+            border-left: 5px solid #0284c7;
+            padding: 12px 16px;
+            border-radius: 12px;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .story-char {
+            font-size: 2.3rem;
+            flex-shrink: 0;
+        }
+        .story-text {
+            font-size: 0.95rem;
+            color: #0c4a6e;
+            font-weight: 600;
+            line-height: 1.4;
+        }
+
+        .question-box {
+            background: #ffffff;
+            border: 3px solid #e2e8f0;
+            border-radius: var(--radius-lg);
+            padding: 22px 20px;
+            margin-bottom: 18px;
+            text-align: center;
+        }
+
+        .topic-tag {
+            display: inline-block;
+            font-size: 0.78rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            padding: 4px 12px;
+            border-radius: 20px;
+            background: #f1f5f9;
+            color: #475569;
+            margin-bottom: 10px;
+        }
+
+        .visual-clue {
+            font-size: 2.4rem;
+            margin: 6px 0 10px;
+            letter-spacing: 4px;
+            line-height: 1.3;
+            word-break: break-word;
+        }
+
+        .question-text {
+            font-family: var(--font-main);
+            font-size: clamp(1.15rem, 2.8vw, 1.5rem);
+            font-weight: 800;
+            color: #0f172a;
+            line-height: 1.45;
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 14px;
+            margin-bottom: 16px;
+        }
+        @media (max-width: 580px) {
+            .options-grid { grid-template-columns: 1fr; }
+        }
+
+        .option-btn {
+            background: #f8fafc;
+            border: 3px solid #cbd5e1;
+            border-radius: var(--radius-md);
+            padding: 16px 18px;
+            font-family: var(--font-ui);
+            font-size: 1.08rem;
+            font-weight: 700;
+            color: #1e293b;
+            cursor: pointer;
+            text-align: left;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            box-shadow: 0 4px 0 #cbd5e1;
+            transition: all 0.15s;
+        }
+        .option-btn:hover:not(:disabled) {
+            background: #eff6ff;
+            border-color: #3b82f6;
+            box-shadow: 0 4px 0 #3b82f6;
+            transform: translateY(-2px);
+        }
+        .option-btn:active:not(:disabled) {
+            transform: translateY(2px);
+            box-shadow: 0 1px 0 #3b82f6;
+        }
+        .option-btn:disabled {
+            cursor: default;
+        }
+
+        .option-letter {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            background: #e2e8f0;
+            color: #334155;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: var(--font-main);
+            font-weight: 900;
+            flex-shrink: 0;
+        }
+
+        .option-btn.correct {
+            background: #dcfce7;
+            border-color: #16a34a;
+            box-shadow: 0 4px 0 #16a34a;
+            color: #14532d;
+        }
+        .option-btn.correct .option-letter {
+            background: #16a34a;
+            color: #ffffff;
+        }
+
+        .option-btn.wrong {
+            background: #fee2e2;
+            border-color: #dc2626;
+            box-shadow: 0 4px 0 #dc2626;
+            color: #7f1d1d;
+            animation: shake 0.4s;
+        }
+        .option-btn.wrong .option-letter {
+            background: #dc2626;
+            color: #ffffff;
+        }
+
+        /* Feedback & Explanation Box */
+        .feedback-panel {
+            display: none;
+            border-radius: var(--radius-md);
+            padding: 18px;
+            margin-top: 10px;
+            animation: popIn 0.25s ease-out;
+        }
+        .feedback-panel.show { display: block; }
+        .feedback-panel.is-correct {
+            background: #f0fdf4;
+            border: 3px solid #4ade80;
+            color: #166534;
+        }
+        .feedback-panel.is-wrong {
+            background: #fef2f2;
+            border: 3px solid #f87171;
+            color: #991b1b;
+        }
+        .feedback-title {
+            font-family: var(--font-main);
+            font-size: 1.2rem;
+            font-weight: 900;
+            margin-bottom: 6px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .feedback-explain {
+            font-size: 0.98rem;
+            line-height: 1.5;
+            color: #1e293b;
+            background: rgba(255, 255, 255, 0.75);
+            padding: 10px 14px;
+            border-radius: 10px;
+            margin-bottom: 14px;
+        }
+
+        /* ==========================================================================
+           9. RESULT SCREEN & CELEBRATION CONFETTI
+           ========================================================================== */
+        .result-stars {
+            font-size: 3.5rem;
+            text-align: center;
+            margin: 12px 0;
+            letter-spacing: 8px;
+            animation: bounceSoft 2s infinite;
+        }
+
+        .result-stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin: 20px 0;
+        }
+        @media (max-width: 500px) {
+            .result-stats-grid { grid-template-columns: 1fr; }
+        }
+        .stat-box {
+            background: #f8fafc;
+            border: 2px solid #e2e8f0;
+            border-radius: var(--radius-md);
+            padding: 14px;
+            text-align: center;
+        }
+        .stat-val {
+            font-family: var(--font-main);
+            font-size: 1.6rem;
+            font-weight: 900;
+            color: #0284c7;
+        }
+        .stat-lbl {
+            font-size: 0.85rem;
+            color: #64748b;
+            font-weight: 700;
+        }
+
+        .new-badge-banner {
+            background: linear-gradient(135deg, #fef08a, #fde047);
+            border: 3px solid #eab308;
+            border-radius: var(--radius-md);
+            padding: 14px;
+            text-align: center;
+            margin-bottom: 20px;
+            color: #713f12;
+            font-weight: 800;
+        }
+
+        /* ==========================================================================
+           10. MODALS (ACHIEVEMENTS, KID GUIDE, PARENT GUIDE, PRODUCT INFO)
+           ========================================================================== */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.65);
+            backdrop-filter: blur(4px);
+            -webkit-backdrop-filter: blur(4px);
+            z-index: 100;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+        .modal-overlay.open { display: flex; }
+
+        .modal-box {
+            background: #ffffff;
+            border-radius: var(--radius-xl);
+            max-width: 680px;
+            width: 100%;
+            max-height: 86vh;
+            overflow-y: auto;
+            padding: 26px 24px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+            border: 4px solid #e0f2fe;
+            animation: popIn 0.25s ease-out;
+        }
+
+        .modal-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 2px solid #f1f5f9;
+            padding-bottom: 12px;
+            margin-bottom: 16px;
+        }
+        .modal-title {
+            font-family: var(--font-main);
+            font-size: 1.4rem;
+            font-weight: 900;
+            color: #0369a1;
+        }
+
+        .achievement-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 12px;
+        }
+        .ach-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px;
+            border-radius: var(--radius-md);
+            border: 2px solid #e2e8f0;
+            background: #f8fafc;
+            opacity: 0.55;
+            filter: grayscale(100%);
+        }
+        .ach-item.unlocked {
+            opacity: 1;
+            filter: none;
+            background: #fefce8;
+            border-color: #facc15;
+        }
+        .ach-icon { font-size: 2.2rem; }
+        .ach-info h4 { font-size: 0.98rem; color: #1e293b; margin-bottom: 2px; }
+        .ach-info p { font-size: 0.82rem; color: #64748b; }
+
+        .guide-section {
+            margin-bottom: 16px;
+            line-height: 1.6;
+            color: #334155;
+            font-size: 0.96rem;
+        }
+        .guide-section h3 {
+            font-family: var(--font-main);
+            color: #0284c7;
+            margin-bottom: 6px;
+            font-size: 1.1rem;
+        }
+        .guide-list {
+            padding-left: 20px;
+            margin-top: 6px;
+        }
+        .guide-list li { margin-bottom: 6px; }
+
+        /* Canvas Confetti Overlay */
+        #confetti-canvas {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 90;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Animated Background Scenery -->
+    <div class="scenery" aria-hidden="true">
+        <div class="sun"></div>
+        <div class="cloud cloud-1"></div>
+        <div class="cloud cloud-2"></div>
+        <div class="ocean-wave"></div>
+    </div>
+
+    <!-- Victory Confetti Canvas -->
+    <canvas id="confetti-canvas"></canvas>
+
+    <!-- Main App Container -->
+    <div id="app-container">
+        
+        <!-- Top HUD Navigation Bar -->
+        <header class="top-bar">
+            <div class="brand-mini" onclick="App.goHome()" title="Kembali ke Beranda">
+                <span style="font-size: 1.5rem;">🏝️</span>
+                <span>Pulau Ilmu</span>
+            </div>
+
+            <div class="hud-stats">
+                <div class="badge-pill" id="hud-player" title="Petualang & Kelas">
+                    <span id="hud-avatar">🦁</span>
+                    <span id="hud-grade">Kelas 1</span>
+                </div>
+                <div class="badge-pill badge-star" title="Total Bintang Terkumpul">
+                    <span>⭐</span>
+                    <span id="hud-stars">0</span>
+                </div>
+                <div class="badge-pill badge-coin" title="Total Poin Ilmu">
+                    <span>🏆</span>
+                    <span id="hud-points">0</span>
+                </div>
+                <button class="icon-btn" onclick="App.openModal('modal-achievements')" title="Piala & Penghargaan" aria-label="Piala">🏅</button>
+                <button class="icon-btn" id="btn-sound" onclick="AudioFX.toggle()" title="Suara Hidup/Mati" aria-label="Suara">🔊</button>
+            </div>
+        </header>
+
+        <!-- ======================================================================
+             SCREEN 1: HALAMAN PEMBUKA (WELCOME / LANDING SCREEN)
+             ====================================================================== -->
+        <main id="screen-home" class="screen active">
+            <div class="panel-card" style="text-align: center;">
+                <div style="display: inline-block; background: #e0f2fe; color: #0369a1; font-weight: 800; padding: 6px 16px; border-radius: 30px; font-size: 0.85rem; margin-bottom: 12px;">
+                    ✨ EDISI LENGKAP SD KELAS 1 – 6 ✨
+                </div>
+                <h1 class="title-hero">PETUALANGAN PULAU ILMU</h1>
+                <p class="subtitle-hero">Jelajahi 4 Pulau Fantasi, Kumpulkan Bintang, dan Jadi Juara Cilik Indonesia!</p>
+
+                <div class="hero-illustration">
+                    <div class="mascot-bubble">🦁</div>
+                    <div class="mascot-bubble">🚀</div>
+                    <div class="mascot-bubble">🦉</div>
+                </div>
+
+                <div class="home-actions">
+                    <button class="btn-3d btn-green btn-lg" onclick="App.goToSetup()">
+                        <span>⛵</span> MULAI PETUALANGAN
+                    </button>
+
+                    <div class="secondary-links">
+                        <button class="btn-pill-soft" onclick="App.openModal('modal-kid-guide')">
+                            <span>🎮</span> Cara Bermain
+                        </button>
+                        <button class="btn-pill-soft" onclick="App.openModal('modal-achievements')">
+                            <span>🏅</span> Koleksi Piala (<span id="home-ach-count">0/8</span>)
+                        </button>
+                        <button class="btn-pill-soft" onclick="App.openModal('modal-parent-guide')">
+                            <span>👨‍👩‍👧</span> Panduan Orang Tua & Guru
+                        </button>
+                        <button class="btn-pill-soft" onclick="App.openModal('modal-product-info')">
+                            <span>ℹ️</span> Info Produk
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- ======================================================================
+             SCREEN 2: PEMILIHAN KARAKTER & KELAS (1 - 6 SD)
+             ====================================================================== -->
+        <section id="screen-setup" class="screen">
+            <div class="panel-card">
+                <h2 class="title-hero" style="font-size: 1.8rem;">Siapa Petualang Cilikmu?</h2>
+                <p class="subtitle-hero" style="margin-bottom: 16px;">Pilih teman petualang dan tingkat kelasmu di Sekolah Dasar!</p>
+
+                <!-- Step 1: Character Selection -->
+                <h3 style="font-family: var(--font-main); color: #0369a1; margin-bottom: 10px; font-size: 1.1rem;">1. Pilih Karakter Petualang:</h3>
+                <div class="char-grid" id="char-grid">
+                    <!-- Populated via JS -->
+                </div>
+
+                <!-- Step 2: Grade Selection -->
+                <h3 style="font-family: var(--font-main); color: #0369a1; margin-bottom: 10px; font-size: 1.1rem;">2. Pilih Kelas Kamu:</h3>
+                <div class="grade-grid" id="grade-grid">
+                    <!-- Populated via JS -->
+                </div>
+
+                <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;">
+                    <button class="btn-3d btn-slate" onclick="App.goHome()">⬅️ Kembali</button>
+                    <button class="btn-3d btn-green" onclick="App.goToMap()">Lanjut ke Peta Pulau ➡️</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ======================================================================
+             SCREEN 3: PETA PULAU PEMBELAJARAN & PEMILIHAN LEVEL
+             ====================================================================== -->
+        <section id="screen-map" class="screen">
+            <div class="panel-card">
+                <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 14px;">
+                    <div>
+                        <h2 class="title-hero" style="font-size: 1.75rem; text-align: left; margin-bottom: 2px;">🗺️ Peta Kepulauan Ilmu</h2>
+                        <p style="color: #64748b; font-weight: 600; font-size: 0.95rem;">
+                            Materi disesuaikan untuk <strong style="color: #0284c7;" id="map-grade-label">Kelas 1 SD</strong>. Klik pulau untuk mulai!
+                        </p>
+                    </div>
+                    <button class="btn-pill-soft" onclick="App.goToSetup()">✏️ Ganti Karakter / Kelas</button>
+                </div>
+
+                <div class="islands-grid">
+                    <!-- Pulau 1: Matematika -->
+                    <div class="island-card island-math" onclick="App.selectIsland('math')">
+                        <div class="island-header">
+                            <div>
+                                <div class="island-title">🏝️ Pulau Matematika</div>
+                                <div class="island-topics">Berhitung, Perkalian, Pembagian, Pecahan & Soal Cerita</div>
+                            </div>
+                            <div class="island-icon">🔢</div>
+                        </div>
+                        <div class="island-footer">
+                            <span>Level Tersedia: 3 Tingkat</span>
+                            <span id="stars-island-math">⭐ 0 / 9</span>
+                        </div>
+                    </div>
+
+                    <!-- Pulau 2: Bahasa Indonesia -->
+                    <div class="island-card island-lang" onclick="App.selectIsland('lang')">
+                        <div class="island-header">
+                            <div>
+                                <div class="island-title">🌴 Pulau Bahasa Indonesia</div>
+                                <div class="island-topics">Cerita Pendek, Kosakata, Ejaan, Susun Kalimat, Sinonim & Antonim</div>
+                            </div>
+                            <div class="island-icon">📚</div>
+                        </div>
+                        <div class="island-footer">
+                            <span>Level Tersedia: 3 Tingkat</span>
+                            <span id="stars-island-lang">⭐ 0 / 9</span>
+                        </div>
+                    </div>
+
+                    <!-- Pulau 3: Sains -->
+                    <div class="island-card island-sci" onclick="App.selectIsland('sci')">
+                        <div class="island-header">
+                            <div>
+                                <div class="island-title">🌋 Pulau Sains & Alam</div>
+                                <div class="island-topics">Tubuh Manusia, Hewan, Tumbuhan, Tata Surya & Lingkungan</div>
+                            </div>
+                            <div class="island-icon">🔬</div>
+                        </div>
+                        <div class="island-footer">
+                            <span>Level Tersedia: 3 Tingkat</span>
+                            <span id="stars-island-sci">⭐ 0 / 9</span>
+                        </div>
+                    </div>
+
+                    <!-- Pulau 4: Pengetahuan Umum -->
+                    <div class="island-card island-gk" onclick="App.selectIsland('gk')">
+                        <div class="island-header">
+                            <div>
+                                <div class="island-title">🏰 Pulau Pengetahuan Umum</div>
+                                <div class="island-topics">Pancasila, Budaya Nusantara, Geografi, Sejarah & Kebiasaan Baik</div>
+                            </div>
+                            <div class="island-icon">🇮🇩</div>
+                        </div>
+                        <div class="island-footer">
+                            <span>Level Tersedia: 3 Tingkat</span>
+                            <span id="stars-island-gk">⭐ 0 / 9</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Dynamic Level Selection Drawer -->
+                <div id="level-drawer" class="level-selector-box" style="display: none;">
+                    <h3 id="selected-island-title" style="font-family: var(--font-main); font-size: 1.3rem; color: #0f172a;">
+                        Pilih Tingkat Tantangan
+                    </h3>
+                    <p style="font-size: 0.9rem; color: #475569; margin-top: 4px;">Setiap sesi berisi 10 tantangan seru dengan penjelasan lengkap!</p>
+                    <div class="level-pills" id="level-pills">
+                        <!-- Populated via JS -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ======================================================================
+             SCREEN 4: ARENA PERMAINAN (10 PERTANYAAN INTERAKTIF)
+             ====================================================================== -->
+        <section id="screen-game" class="screen">
+            <div class="panel-card">
+                <!-- Progress & Streak Header -->
+                <div class="quiz-header">
+                    <button class="btn-pill-soft" onclick="App.confirmQuitGame()" style="padding: 6px 12px; font-size: 0.85rem;">
+                        🗺️ Peta
+                    </button>
+                    <div class="progress-track">
+                        <div class="progress-fill" id="quiz-progress-bar"></div>
+                    </div>
+                    <div class="question-counter" id="quiz-counter">Soal 1 / 10</div>
+                    <div class="streak-badge" id="quiz-streak">🔥 0x</div>
+                </div>
+
+                <!-- Story Companion Context -->
+                <div class="story-context-box">
+                    <div class="story-char" id="game-companion-avatar">🦁</div>
+                    <div class="story-text" id="game-story-prompt">
+                        Ayo bantu menemukan harta karun ilmu di pulau ini!
+                    </div>
+                </div>
+
+                <!-- Question Card -->
+                <div class="question-box">
+                    <span class="topic-tag" id="question-topic">MATEMATIKA • PENJUMLAHAN</span>
+                    <div class="visual-clue" id="question-visual" aria-hidden="true">🍎🍎 + 🍎🍎🍎</div>
+                    <div class="question-text" id="question-text">Berapakah hasil dari 2 + 3?</div>
+                </div>
+
+                <!-- Interactive Multiple Choice Options -->
+                <div class="options-grid" id="options-grid">
+                    <!-- Populated via JS -->
+                </div>
+
+                <!-- Immediate Feedback & Child-Friendly Explanation -->
+                <div class="feedback-panel" id="feedback-panel">
+                    <div class="feedback-title" id="feedback-title">🎉 Hebat Sekali! Jawabanmu Benar!</div>
+                    <div class="feedback-explain" id="feedback-explain">
+                        Penjelasan: 2 apel ditambah 3 apel sama dengan 5 apel.
+                    </div>
+                    <div style="text-align: right;">
+                        <button class="btn-3d btn-green" id="btn-next-question" onclick="GameEngine.nextQuestion()">
+                            Tantangan Berikutnya ➡️
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ======================================================================
+             SCREEN 5: HALAMAN HASIL PERMAINAN (VICTORY & REWARD SUMMARY)
+             ====================================================================== -->
+        <section id="screen-result" class="screen">
+            <div class="panel-card" style="text-align: center;">
+                <div style="font-size: 3.5rem; margin-bottom: 4px;" id="result-mascot">🏆</div>
+                <h2 class="title-hero" id="result-headline">Petualangan Selesai!</h2>
+                <p class="subtitle-hero" id="result-subheadline" style="margin-bottom: 8px;">
+                    Kamu berhasil menyelesaikan tantangan di Pulau Matematika!
+                </p>
+
+                <div class="result-stars" id="result-stars">⭐⭐⭐</div>
+
+                <div id="new-achievement-alert" class="new-badge-banner" style="display: none;">
+                    🏅 PIALA BARU TERBUKA: <span id="new-achievement-name">Penjelajah Pemula</span>!
+                </div>
+
+                <div class="result-stats-grid">
+                    <div class="stat-box">
+                        <div class="stat-val" id="res-correct">8 / 10</div>
+                        <div class="stat-lbl">Jawaban Benar</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-val" id="res-score">+120</div>
+                        <div class="stat-lbl">Poin Didapat</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-val" id="res-accuracy">80%</div>
+                        <div class="stat-lbl">Ketepatan</div>
+                    </div>
+                </div>
+
+                <div style="display: flex; justify-content: center; gap: 14px; flex-wrap: wrap; margin-top: 10px;">
+                    <button class="btn-3d btn-yellow" onclick="GameEngine.replayLevel()">
+                        🔄 Mainkan Lagi
+                    </button>
+                    <button class="btn-3d btn-green" onclick="App.goToMap()">
+                        🗺️ Pilih Pulau Lain
+                    </button>
+                    <button class="btn-3d btn-slate" onclick="App.goHome()">
+                        🏠 Menu Utama
+                    </button>
+                </div>
+            </div>
+        </section>
+
+    </div>
+
+    <!-- ==========================================================================
+         MODALS: ACHIEVEMENTS, KID GUIDE, PARENT GUIDE, PRODUCT INFO
+         ========================================================================== -->
+
+    <!-- Modal 1: Achievements / Penghargaan -->
+    <div id="modal-achievements" class="modal-overlay" onclick="App.closeModalOnOutside(event, 'modal-achievements')">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h3 class="modal-title">🏅 Koleksi Piala & Penghargaan</h3>
+                <button class="icon-btn" onclick="App.closeModal('modal-achievements')">✖️</button>
+            </div>
+            <p style="color: #64748b; font-size: 0.92rem; margin-bottom: 14px;">
+                Kumpulkan semua piala dengan menjelajahi berbagai pulau dan menjawab tantangan dengan teliti!
+            </p>
+            <div class="achievement-grid" id="achievement-list">
+                <!-- Populated via JS -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal 2: Panduan Bermain untuk Anak -->
+    <div id="modal-kid-guide" class="modal-overlay" onclick="App.closeModalOnOutside(event, 'modal-kid-guide')">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h3 class="modal-title">🎮 Cara Bermain Petualangan Pulau Ilmu</h3>
+                <button class="icon-btn" onclick="App.closeModal('modal-kid-guide')">✖️</button>
+            </div>
+            <div class="guide-section">
+                <h3>1. Pilih Teman Petualang & Kelasmu 🦁</h3>
+                <p>Klik tombol <strong>Mulai Petualangan</strong>, lalu pilih karakter favoritmu dan kelasmu di sekolah (Kelas 1 sampai Kelas 6 SD).</p>
+            </div>
+            <div class="guide-section">
+                <h3>2. Jelajahi 4 Pulau Ilmu 🏝️</h3>
+                <ul class="guide-list">
+                    <li><strong>Pulau Matematika:</strong> Asah kemampuan berhitung dan logika angka.</li>
+                    <li><strong>Pulau Bahasa Indonesia:</strong> Belajar membaca cerita, kosakata, dan kalimat yang baik.</li>
+                    <li><strong>Pulau Sains & Alam:</strong> Mengenal tubuh kita, hewan, tumbuhan, dan planet di angkasa.</li>
+                    <li><strong>Pulau Pengetahuan Umum:</strong> Mengenal budaya Indonesia, Pancasila, dan peta Nusantara.</li>
+                </ul>
+            </div>
+            <div class="guide-section">
+                <h3>3. Kumpulkan 3 Bintang & Piala ⭐</h3>
+                <p>Setiap level punya <strong>10 tantangan</strong>. Kalau jawabanmu salah, jangan sedih! Baca kotak penjelasannya supaya kamu jadi makin pintar.</p>
+            </div>
+            <div style="text-align: center; margin-top: 16px;">
+                <button class="btn-3d btn-green" onclick="App.closeModal('modal-kid-guide')">Siap Bermain! 👍</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal 3: Panduan Orang Tua & Guru -->
+    <div id="modal-parent-guide" class="modal-overlay" onclick="App.closeModalOnOutside(event, 'modal-parent-guide')">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h3 class="modal-title">👨‍👩‍👧 Panduan untuk Orang Tua & Guru</h3>
+                <button class="icon-btn" onclick="App.closeModal('modal-parent-guide')">✖️</button>
+            </div>
+            <div class="guide-section">
+                <h3>🎯 Tujuan Pembelajaran</h3>
+                <p><strong>Petualangan Pulau Ilmu</strong> dirancang berdasarkan capaian pembelajaran kurikulum Sekolah Dasar (Fase A, B, dan C / Kelas 1–6) di Indonesia dengan pendekatan <em>gamified learning</em> yang positif tanpa tekanan waktu.</p>
+            </div>
+            <div class="guide-section">
+                <h3>🛡️ Jaminan Keamanan Digital Anak</h3>
+                <ul class="guide-list">
+                    <li><strong>100% Bebas Iklan & Pembelian Dalam Aplikasi:</strong> Anak tidak akan terpapar tautan eksternal atau transaksi tidak sengaja.</li>
+                    <li><strong>Privasi Terjaga:</strong> Game tidak meminta nama lengkap, alamat, foto, maupun data pribadi anak.</li>
+                    <li><strong>Berjalan Offline:</strong> Setelah dibuka di browser, permainan dapat dimainkan tanpa koneksi internet.</li>
+                </ul>
+            </div>
+            <div class="guide-section">
+                <h3>💡 Tips Pendampingan</h3>
+                <ul class="guide-list">
+                    <li>Untuk siswa kelas 1–2 yang masih belajar membaca lancar, dampingi anak membacakan narasi soal dan kotak penjelasan.</li>
+                    <li>Gunakan fitur <strong>Reset Progres</strong> di bawah ini jika perangkat digunakan bergantian oleh adik/kakak atau siswa lain di kelas.</li>
+                </ul>
+            </div>
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-top: 18px; padding-top: 14px; border-top: 2px solid #f1f5f9;">
+                <button class="btn-pill-soft" style="color: #dc2626; border-color: #fca5a5;" onclick="App.askResetProgress()">
+                    🗑️ Reset Progres Belajar
+                </button>
+                <button class="btn-3d btn-primary" onclick="App.closeModal('modal-parent-guide')">Tutup Panduan</button>
+            </div>
+            <div id="reset-confirm-box" style="display: none; background: #fef2f2; border: 2px solid #f87171; border-radius: 12px; padding: 12px; margin-top: 12px; text-align: center;">
+                <p style="font-size: 0.9rem; color: #991b1b; font-weight: 700; margin-bottom: 8px;">Yakin ingin menghapus semua bintang, poin, dan piala?</p>
+                <button class="btn-pill-soft" style="background: #dc2626; color: #fff; border: none;" onclick="App.confirmResetProgress()">Ya, Hapus Semua</button>
+                <button class="btn-pill-soft" onclick="document.getElementById('reset-confirm-box').style.display='none'">Batal</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal 4: Informasi Produk Digital -->
+    <div id="modal-product-info" class="modal-overlay" onclick="App.closeModalOnOutside(event, 'modal-product-info')">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h3 class="modal-title">ℹ️ Informasi Produk Digital</h3>
+                <button class="icon-btn" onclick="App.closeModal('modal-product-info')">✖️</button>
+            </div>
+            <div class="guide-section">
+                <p><strong>Nama Produk:</strong> Petualangan Pulau Ilmu – Kids Learning Adventure</p>
+                <p><strong>Versi:</strong> 1.0 Production Edition (Lengkap Kelas 1–6 SD)</p>
+                <p><strong>Target Usia:</strong> 6 – 12 Tahun (Siswa SD/MI)</p>
+                <p><strong>Kompatibilitas:</strong> Browser Modern di HP Android, iPhone/iPad (iOS), Tablet, Laptop, dan PC (Windows/Mac).</p>
+            </div>
+            <div class="guide-section">
+                <h3>✨ Fitur Utama Paket Edukasi:</h3>
+                <ul class="guide-list">
+                    <li>4 Pulau Tematik: Matematika, Bahasa Indonesia, Sains, dan Pengetahuan Umum.</li>
+                    <li>Penyesuaian tingkat kesulitan otomatis untuk 6 jenjang kelas (Kelas 1 hingga Kelas 6).</li>
+                    <li>3 Level tantangan per pulau dengan bank soal dinamis & variatif (ratusan variasi kombinasi soal).</li>
+                    <li>Umpan balik edukatif disertai penjelasan singkat di setiap jawaban.</li>
+                    <li>Penyimpanan progres otomatis di perangkat (<em>Local Storage</em>).</li>
+                </ul>
+            </div>
+            <div style="text-align: center; margin-top: 14px;">
+                <button class="btn-3d btn-primary" onclick="App.closeModal('modal-product-info')">Kembali</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==========================================================================
+         JAVASCRIPT ENGINE (AUDIO SYNTH, CURRICULUM BANK, GAME LOOP, STORAGE)
+         ========================================================================== -->
+    <script>
+        /**
+         * 1. OFFLINE WEB AUDIO SYNTHESIZER (NO EXTERNAL MP3 REQUIRED)
+         * Menghasilkan efek suara ceria untuk klik, jawaban benar, salah, dan kemenangan.
+         */
+        const AudioFX = {
+            ctx: null,
+            muted: false,
+
+            init() {
+                if (!this.ctx) {
+                    const AudioContext = window.AudioContext || window.webkitAudioContext;
+                    if (AudioContext) {
+                        this.ctx = new AudioContext();
+                    }
+                }
+                if (this.ctx && this.ctx.state === 'suspended') {
+                    this.ctx.resume();
+                }
+            },
+
+            toggle() {
+                this.muted = !this.muted;
+                const btn = document.getElementById('btn-sound');
+                btn.textContent = this.muted ? '🔇' : '🔊';
+                if (!this.muted) this.playClick();
+            },
+
+            playTone(freq, type, duration, startTime = 0, vol = 0.15) {
+                if (this.muted) return;
+                this.init();
+                if (!this.ctx) return;
+
+                try {
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = type;
+                    osc.frequency.setValueAtTime(freq, this.ctx.currentTime + startTime);
+
+                    gain.gain.setValueAtTime(vol, this.ctx.currentTime + startTime);
+                    gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + startTime + duration);
+
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+
+                    osc.start(this.ctx.currentTime + startTime);
+                    osc.stop(this.ctx.currentTime + startTime + duration);
+                } catch (err) {
+                    // Safe fallback on restricted audio contexts
+                }
+            },
+
+            playClick() {
+                this.playTone(520, 'sine', 0.08, 0, 0.1);
+            },
+
+            playCorrect() {
+                this.playTone(523.25, 'triangle', 0.12, 0, 0.18);     // C5
+                this.playTone(659.25, 'triangle', 0.12, 0.1, 0.18);   // E5
+                this.playTone(783.99, 'triangle', 0.25, 0.2, 0.2);    // G5
+            },
+
+            playWrong() {
+                this.playTone(300, 'sawtooth', 0.18, 0, 0.1);
+                this.playTone(240, 'sawtooth', 0.25, 0.15, 0.1);
+            },
+
+            playVictory() {
+                const notes = [523.25, 659.25, 783.99, 1046.50];
+                notes.forEach((n, idx) => {
+                    this.playTone(n, 'triangle', 0.22, idx * 0.12, 0.2);
+                });
+            }
+        };
+
+        /**
+         * 2. DATA KARAKTER, KELAS, DAN ACHIEVEMENT
+         */
+        const CHARACTERS = [
+            { id: 'leo', avatar: '🦁', name: 'Leo si Pemberani', role: 'Penjelajah Hutan' },
+            { id: 'maya', avatar: '🦉', name: 'Owi si Bijak', role: 'Penjaga Perpustakaan' },
+            { id: 'tiko', avatar: '🦊', name: 'Tiko si Cerdik', role: 'Ahli Penemu' },
+            { id: 'nana', avatar: '🐼', name: 'Nana si Ceria', role: 'Sahabat Alam' }
+        ];
+
+        const GRADES = [
+            { grade: 1, label: 'Kelas 1 SD', age: 'Usia 6–7 Tahun' },
+            { grade: 2, label: 'Kelas 2 SD', age: 'Usia 7–8 Tahun' },
+            { grade: 3, label: 'Kelas 3 SD', age: 'Usia 8–9 Tahun' },
+            { grade: 4, label: 'Kelas 4 SD', age: 'Usia 9–10 Tahun' },
+            { grade: 5, label: 'Kelas 5 SD', age: 'Usia 10–11 Tahun' },
+            { grade: 6, label: 'Kelas 6 SD', age: 'Usia 11–12 Tahun' }
+        ];
+
+        const ISLAND_META = {
+            math: {
+                id: 'math',
+                name: 'Pulau Matematika',
+                icon: '🔢',
+                storyIntro: 'Pintu gerbang kuil angka terkunci! Jawab tantangan hitung untuk membukanya.'
+            },
+            lang: {
+                id: 'lang',
+                name: 'Pulau Bahasa Indonesia',
+                icon: '📚',
+                storyIntro: 'Gulungan naskah kuno Nusantara menunggu untuk dibaca dan dipahami!'
+            },
+            sci: {
+                id: 'sci',
+                name: 'Pulau Sains & Alam',
+                icon: '🔬',
+                storyIntro: 'Ayo teliti rahasia alam semesta, hewan, tumbuhan, dan tubuh kita!'
+            },
+            gk: {
+                id: 'gk',
+                name: 'Pulau Pengetahuan Umum',
+                icon: '🇮🇩',
+                storyIntro: 'Mari mengenal kekayaan budaya, Pancasila, dan sejarah Indonesia!'
+            }
+        };
+
+        const ACHIEVEMENTS = [
+            { id: 'first_step', icon: '⛵', title: 'Pelaut Cilik', desc: 'Menyelesaikan 1 sesi petualangan pertama.' },
+            { id: 'perfect_score', icon: '👑', title: 'Bintang Sempurna', desc: 'Menjawab benar 10 dari 10 soal dalam satu sesi.' },
+            { id: 'streak_5', icon: '🔥', title: 'Fokus Luar Biasa', desc: 'Menjawab 5 soal benar berturut-turut.' },
+            { id: 'math_explorer', icon: '🧮', title: 'Jagoan Berhitung', desc: 'Mendapatkan minimal 3 bintang di Pulau Matematika.' },
+            { id: 'lang_explorer', icon: '📖', title: 'Sahabat Buku', desc: 'Mendapatkan minimal 3 bintang di Pulau Bahasa.' },
+            { id: 'sci_explorer', icon: '🚀', title: 'Ilmuwan Muda', desc: 'Mendapatkan minimal 3 bintang di Pulau Sains.' },
+            { id: 'gk_explorer', icon: '🦅', title: 'Anak Nusantara', desc: 'Mendapatkan minimal 3 bintang di Pulau Pengetahuan Umum.' },
+            { id: 'star_collector', icon: '🌟', title: 'Kolektor 15 Bintang', desc: 'Mengumpulkan total 15 bintang dari seluruh pulau.' }
+        ];
+
+        /**
+         * 3. CURRICULUM QUESTION GENERATOR & BANK (KELAS 1 - 6 SD)
+         * Menggabungkan generator soal matematika dinamis (agar tidak pernah membosankan)
+         * dan bank soal kurasi untuk Bahasa Indonesia, Sains, dan Pengetahuan Umum.
+         */
+        const CurriculumEngine = {
+            randInt(min, max) {
+                return Math.floor(Math.random() * (max - min + 1)) + min;
+            },
+
+            shuffle(arr) {
+                const copy = [...arr];
+                for (let i = copy.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [copy[i], copy[j]] = [copy[j], copy[i]];
+                }
+                return copy;
+            },
+
+            makeNumericOptions(correctVal, step = 1) {
+                const set = new Set([correctVal]);
+                while (set.size < 4) {
+                    const offset = this.randInt(-4, 4) * step;
+                    const candidate = correctVal + offset;
+                    if (candidate >= 0 && candidate !== correctVal) {
+                        set.add(candidate);
+                    }
+                }
+                return this.shuffle(Array.from(set)).map(String);
+            },
+
+            // Generator Soal Matematika Sesuai Kelas 1-6 dan Level 1-3
+            generateMathQuestions(grade, level, count = 10) {
+                const questions = [];
+
+                for (let i = 0; i < count; i++) {
+                    const typeRoll = i % 4;
+
+                    // KELAS 1 SD: Penjumlahan & Pengurangan 1-20, Soal cerita sederhana
+                    if (grade === 1) {
+                        if (typeRoll === 0 || typeRoll === 1) {
+                            const maxNum = level === 1 ? 8 : (level === 2 ? 12 : 18);
+                            const a = this.randInt(1, maxNum);
+                            const b = this.randInt(1, maxNum);
+                            const ans = a + b;
+                            const emojis = ['🍎', '🍌', '⭐', '🎈', '🐟'];
+                            const em = emojis[i % emojis.length];
+                            const visual = a <= 6 && b <= 6 ? `${em.repeat(a)} + ${em.repeat(b)}` : `${a} + ${b} = ?`;
+                            questions.push({
+                                topic: 'MATEMATIKA • PENJUMLAHAN',
+                                visual,
+                                text: `Berapakah hasil dari ${a} + ${b}?`,
+                                options: this.makeNumericOptions(ans, 1),
+                                answer: String(ans),
+                                explain: `Jika kita menggabungkan ${a} benda dan ${b} benda, jumlah seluruhnya adalah ${ans}.`
+                            });
+                        } else if (typeRoll === 2) {
+                            const a = this.randInt(5 + level * 2, 12 + level * 3);
+                            const b = this.randInt(1, a - 1);
+                            const ans = a - b;
+                            questions.push({
+                                topic: 'MATEMATIKA • PENGURANGAN',
+                                visual: `${a} − ${b} = ?`,
+                                text: `Hitunglah hasil pengurangan: ${a} − ${b} = ...`,
+                                options: this.makeNumericOptions(ans, 1),
+                                answer: String(ans),
+                                explain: `Dari ${a} diambil ${b}, maka sisanya adalah ${ans}.`
+                            });
+                        } else {
+                            const a = this.randInt(2, 7 + level);
+                            const b = this.randInt(2, 6 + level);
+                            const ans = a + b;
+                            questions.push({
+                                topic: 'MATEMATIKA • SOAL CERITA',
+                                visual: '🧺 🍊',
+                                text: `Ibu membeli ${a} jeruk. Ayah membawa pulang ${b} jeruk lagi. Berapa jumlah semua jeruk sekarang?`,
+                                options: this.makeNumericOptions(ans, 1).map(n => `${n} jeruk`),
+                                answer: `${ans} jeruk`,
+                                explain: `Jumlah jeruk adalah ${a} + ${b} = ${ans} jeruk.`
+                            });
+                        }
+                    }
+
+                    // KELAS 2 SD: Penjumlahan/Pengurangan sampai 100 & Perkalian Dasar (1-5)
+                    else if (grade === 2) {
+                        if (typeRoll === 0) {
+                            const a = this.randInt(12, 35 + level * 15);
+                            const b = this.randInt(10, 25 + level * 10);
+                            const ans = a + b;
+                            questions.push({
+                                topic: 'MATEMATIKA • PENJUMLAHAN',
+                                visual: `${a} + ${b}`,
+                                text: `Berapakah hasil penjumlahan ${a} + ${b}?`,
+                                options: this.makeNumericOptions(ans, 1),
+                                answer: String(ans),
+                                explain: `Jumlahkan satuannya lalu puluhannya: ${a} + ${b} = ${ans}.`
+                            });
+                        } else if (typeRoll === 1) {
+                            const a = this.randInt(30, 60 + level * 12);
+                            const b = this.randInt(11, 28);
+                            const ans = a - b;
+                            questions.push({
+                                topic: 'MATEMATIKA • PENGURANGAN',
+                                visual: `${a} − ${b}`,
+                                text: `Berapakah hasil dari ${a} − ${b}?`,
+                                options: this.makeNumericOptions(ans, 1),
+                                answer: String(ans),
+                                explain: `${a} dikurangi ${b} menghasilkan ${ans}.`
+                            });
+                        } else if (typeRoll === 2) {
+                            const a = this.randInt(2, 3 + level);
+                            const b = this.randInt(2, 6 + level);
+                            const ans = a * b;
+                            questions.push({
+                                topic: 'MATEMATIKA • PERKALIAN DASAR',
+                                visual: `${a} × ${b}`,
+                                text: `Perkalian adalah penjumlahan berulang. Berapa hasil dari ${a} × ${b}?`,
+                                options: this.makeNumericOptions(ans, 2),
+                                answer: String(ans),
+                                explain: `${a} × ${b} berarti menjumlahkan angka ${b} sebanyak ${a} kali, hasilnya ${ans}.`
+                            });
+                        } else {
+                            const wadah = this.randInt(2, 4 + level);
+                            const isi = this.randInt(3, 5);
+                            const ans = wadah * isi;
+                            questions.push({
+                                topic: 'MATEMATIKA • SOAL CERITA',
+                                visual: '📦 ✏️',
+                                text: `Ada ${wadah} kotak pensil. Setiap kotak berisi ${isi} pensil. Berapa jumlah semua pensil?`,
+                                options: this.makeNumericOptions(ans, 2).map(n => `${n} pensil`),
+                                answer: `${ans} pensil`,
+                                explain: `${wadah} kotak × ${isi} pensil = ${ans} pensil.`
+                            });
+                        }
+                    }
+
+                    // KELAS 3 SD: Perkalian, Pembagian Dasar, Pecahan Sederhana
+                    else if (grade === 3) {
+                        if (typeRoll === 0) {
+                            const a = this.randInt(4, 7 + level);
+                            const b = this.randInt(4, 8 + level);
+                            const ans = a * b;
+                            questions.push({
+                                topic: 'MATEMATIKA • PERKALIAN',
+                                visual: `${a} × ${b} = ?`,
+                                text: `Tentukan hasil perkalian ${a} × ${b}!`,
+                                options: this.makeNumericOptions(ans, 3),
+                                answer: String(ans),
+                                explain: `Hasil kali dari ${a} dan ${b} adalah ${ans}.`
+                            });
+                        } else if (typeRoll === 1) {
+                            const pembagi = this.randInt(3, 5 + level);
+                            const hasil = this.randInt(3, 7 + level);
+                            const total = pembagi * hasil;
+                            questions.push({
+                                topic: 'MATEMATIKA • PEMBAGIAN',
+                                visual: `${total} ÷ ${pembagi} = ?`,
+                                text: `Berapakah hasil pembagian dari ${total} ÷ ${pembagi}?`,
+                                options: this.makeNumericOptions(hasil, 1),
+                                answer: String(hasil),
+                                explain: `Karena ${pembagi} × ${hasil} = ${total}, maka ${total} ÷ ${pembagi} = ${hasil}.`
+                            });
+                        } else if (typeRoll === 2) {
+                            const potong = this.randInt(3, 6 + level);
+                            questions.push({
+                                topic: 'MATEMATIKA • PECAHAN SEDERHANA',
+                                visual: '🍕',
+                                text: `Sebuah pizza dipotong menjadi ${potong} bagian sama besar. Jika kamu memakan 1 potong, berapa bagian yang kamu makan?`,
+                                options: this.shuffle([`1/${potong}`, `2/${potong}`, `${potong}/1`, `1/${potong + 1}`]),
+                                answer: `1/${potong}`,
+                                explain: `1 bagian dari total ${potong} potongan yang sama besar ditulis sebagai pecahan 1/${potong}.`
+                            });
+                        } else {
+                            const permen = (this.randInt(4, 8)) * 4;
+                            const anak = 4;
+                            const ans = permen / anak;
+                            questions.push({
+                                topic: 'MATEMATIKA • SOAL CERITA',
+                                visual: '🍬 👧👦',
+                                text: `Rani punya ${permen} permen dan ingin membaginya sama rata kepada ${anak} temannya. Setiap teman mendapat berapa permen?`,
+                                options: this.makeNumericOptions(ans, 1).map(n => `${n} permen`),
+                                answer: `${ans} permen`,
+                                explain: `${permen} permen dibagi ${anak} anak = ${ans} permen untuk setiap anak.`
+                            });
+                        }
+                    }
+
+                    // KELAS 4 SD: Keliling/Luas Persegi, Pecahan Senilai, Operasi Campuran
+                    else if (grade === 4) {
+                        if (typeRoll === 0) {
+                            const sisi = this.randInt(4, 9 + level * 2);
+                            const ans = sisi * 4;
+                            questions.push({
+                                topic: 'MATEMATIKA • BANGUN DATAR',
+                                visual: '⬜',
+                                text: `Sebuah taman berbentuk persegi memiliki panjang sisi ${sisi} meter. Berapakah keliling taman tersebut?`,
+                                options: this.makeNumericOptions(ans, 4).map(n => `${n} meter`),
+                                answer: `${ans} meter`,
+                                explain: `Keliling persegi = 4 × sisi = 4 × ${sisi} = ${ans} meter.`
+                            });
+                        } else if (typeRoll === 1) {
+                            const p = this.randInt(5, 9 + level);
+                            const l = this.randInt(3, 6 + level);
+                            const ans = p * l;
+                            questions.push({
+                                topic: 'MATEMATIKA • LUAS PERSEGI PANJANG',
+                                visual: '▭',
+                                text: `Buku gambar berbentuk persegi panjang memiliki panjang ${p} cm dan lebar ${l} cm. Berapa luasnya?`,
+                                options: this.makeNumericOptions(ans, 3).map(n => `${n} cm²`),
+                                answer: `${ans} cm²`,
+                                explain: `Luas persegi panjang = panjang × lebar = ${p} × ${l} = ${ans} cm².`
+                            });
+                        } else if (typeRoll === 2) {
+                            const faktor = this.randInt(2, 4 + level);
+                            const num = 1 * faktor;
+                            const den = 2 * faktor;
+                            questions.push({
+                                topic: 'MATEMATIKA • PECAHAN SENILAI',
+                                visual: '½ = ?',
+                                text: `Manakah pecahan di bawah ini yang senilai dengan 1/2?`,
+                                options: this.shuffle([`${num}/${den}`, `${num}/${den + 1}`, `${num + 1}/${den}`, `1/${den}`]),
+                                answer: `${num}/${den}`,
+                                explain: `Jika pembilang dan penyebut 1/2 dikali ${faktor}, diperoleh ${num}/${den}.`
+                            });
+                        } else {
+                            const a = this.randInt(15, 30);
+                            const b = this.randInt(3, 6);
+                            const c = this.randInt(2, 5);
+                            const ans = a + (b * c);
+                            questions.push({
+                                topic: 'MATEMATIKA • OPERASI HITUNG',
+                                visual: `${a} + (${b} × ${c})`,
+                                text: `Hitunglah hasil dari ${a} + ${b} × ${c} = ...`,
+                                options: this.makeNumericOptions(ans, 2),
+                                answer: String(ans),
+                                explain: `Kerjakan perkalian terlebih dahulu: ${b} × ${c} = ${b * c}, lalu ditambah ${a} hasilnya ${ans}.`
+                            });
+                        }
+                    }
+
+                    // KELAS 5 SD: Volume Kubus/Balok, Persen, Kecepatan & Waktu
+                    else if (grade === 5) {
+                        if (typeRoll === 0) {
+                            const r = this.randInt(3, 6 + level);
+                            const ans = r * r * r;
+                            questions.push({
+                                topic: 'MATEMATIKA • VOLUME KUBUS',
+                                visual: '🧊',
+                                text: `Sebuah kotak mainan berbentuk kubus memiliki panjang rusuk ${r} cm. Berapakah volumenya?`,
+                                options: this.makeNumericOptions(ans, 5).map(n => `${n} cm³`),
+                                answer: `${ans} cm³`,
+                                explain: `Volume kubus = rusuk × rusuk × rusuk = ${r} × ${r} × ${r} = ${ans} cm³.`
+                            });
+                        } else if (typeRoll === 1) {
+                            const kec = this.randInt(4, 7) * 10;
+                            const jam = this.randInt(2, 3 + level);
+                            const jarak = kec * jam;
+                            questions.push({
+                                topic: 'MATEMATIKA • KECEPATAN & JARAK',
+                                visual: '🚌 🛣️',
+                                text: `Sebuah bus melaju dengan kecepatan ${kec} km/jam selama ${jam} jam. Berapa jarak yang ditempuh bus?`,
+                                options: this.makeNumericOptions(jarak, 10).map(n => `${n} km`),
+                                answer: `${jarak} km`,
+                                explain: `Jarak = Kecepatan × Waktu = ${kec} km/jam × ${jam} jam = ${jarak} km.`
+                            });
+                        } else if (typeRoll === 2) {
+                            const persen = [10, 20, 25, 50][i % 4];
+                            const total = this.randInt(2, 6 + level) * 20;
+                            const ans = (persen / 100) * total;
+                            questions.push({
+                                topic: 'MATEMATIKA • PERSENTASE',
+                                visual: `${persen}% × ${total}`,
+                                text: `Berapakah ${persen}% dari ${total}?`,
+                                options: this.makeNumericOptions(ans, 2),
+                                answer: String(ans),
+                                explain: `${persen}% artinya ${persen}/100. Jadi (${persen}/100) × ${total} = ${ans}.`
+                            });
+                        } else {
+                            const a = this.randInt(2, 5);
+                            const b = this.randInt(1, 4);
+                            const ans = a + b;
+                            questions.push({
+                                topic: 'MATEMATIKA • PENJUMLAHAN PECAHAN',
+                                visual: `${a}/7 + ${b}/7`,
+                                text: `Hasil dari pecahan ${a}/7 + ${b}/7 adalah ...`,
+                                options: this.shuffle([`${ans}/7`, `${ans}/14`, `${a * b}/7`, `${ans + 1}/7`]),
+                                answer: `${ans}/7`,
+                                explain: `Karena penyebutnya sudah sama (7), cukup jumlahkan pembilangnya: ${a} + ${b} = ${ans}, menjadi ${ans}/7.`
+                            });
+                        }
+                    }
+
+                    // KELAS 6 SD: Bilangan Bulat Negatif, Rata-rata (Mean), Lingkaran & Skala
+                    else {
+                        if (typeRoll === 0) {
+                            const suhuAwal = this.randInt(-6, -2);
+                            const naik = this.randInt(7, 12 + level);
+                            const ans = suhuAwal + naik;
+                            questions.push({
+                                topic: 'MATEMATIKA • BILANGAN BULAT',
+                                visual: '🌡️ ❄️☀️',
+                                text: `Suhu di puncak gunung pada pagi hari adalah ${suhuAwal}°C. Siang hari suhunya naik ${naik}°C. Berapa suhu siang hari?`,
+                                options: this.makeNumericOptions(ans, 1).map(n => `${n}°C`),
+                                answer: `${ans}°C`,
+                                explain: `${suhuAwal} + ${naik} = ${ans}°C.`
+                            });
+                        } else if (typeRoll === 1) {
+                            const n1 = this.randInt(7, 9) * 10;
+                            const n2 = this.randInt(7, 9) * 10;
+                            const n3 = (this.randInt(7, 9) * 30) - n1 - n2;
+                            const mean = (n1 + n2 + n3) / 3;
+                            questions.push({
+                                topic: 'MATEMATIKA • STATISTIKA (RATA-RATA)',
+                                visual: '📊',
+                                text: `Nilai ulangan Budi adalah ${n1}, ${n2}, dan ${n3}. Berapakah nilai rata-ratanya?`,
+                                options: this.makeNumericOptions(mean, 2),
+                                answer: String(mean),
+                                explain: `Rata-rata = (${n1} + ${n2} + ${n3}) ÷ 3 = ${n1 + n2 + n3} ÷ 3 = ${mean}.`
+                            });
+                        } else if (typeRoll === 2) {
+                            const r = 7 * this.randInt(1, level);
+                            const kel = 2 * 22 * (r / 7);
+                            questions.push({
+                                topic: 'MATEMATIKA • LINGKARAN',
+                                visual: '⭕',
+                                text: `Sebuah roda sepeda memiliki jari-jari ${r} cm (π = 22/7). Berapakah keliling roda tersebut?`,
+                                options: this.makeNumericOptions(kel, 4).map(n => `${n} cm`),
+                                answer: `${kel} cm`,
+                                explain: `Keliling lingkaran = 2 × π × r = 2 × (22/7) × ${r} = ${kel} cm.`
+                            });
+                        } else {
+                            const harga = this.randInt(4, 10) * 10000;
+                            const potongan = harga * 0.25;
+                            const bayar = harga - potongan;
+                            questions.push({
+                                topic: 'MATEMATIKA • ARITMATIKA SOSIAL',
+                                visual: '🏷️ 25% OFF',
+                                text: `Harga sebuah tas sekolah Rp${harga.toLocaleString('id-ID')} mendapat diskon 25%. Berapa uang yang harus dibayar?`,
+                                options: this.shuffle([
+                                    `Rp${bayar.toLocaleString('id-ID')}`,
+                                    `Rp${potongan.toLocaleString('id-ID')}`,
+                                    `Rp${(harga - 10000).toLocaleString('id-ID')}`,
+                                    `Rp${(bayar + 5000).toLocaleString('id-ID')}`
+                                ]),
+                                answer: `Rp${bayar.toLocaleString('id-ID')}`,
+                                explain: `Diskon 25% = 1/4 × Rp${harga.toLocaleString('id-ID')} = Rp${potongan.toLocaleString('id-ID')}. Jadi harga bayar = Rp${bayar.toLocaleString('id-ID')}.`
+                            });
+                        }
+                    }
+                }
+                return questions;
+            },
+
+            // Bank Soal Terstruktur untuk Bahasa Indonesia, Sains, dan Pengetahuan Umum
+            // Dikelompokkan berdasarkan Fase (Lower: Kelas 1-2, Middle: Kelas 3-4, Upper: Kelas 5-6)
+            getCuratedQuestions(island, grade, level, count = 10) {
+                const band = grade <= 2 ? 'lower' : (grade <= 4 ? 'middle' : 'upper');
+                const pool = QUESTION_BANK[island][band];
+                const shuffled = this.shuffle(pool);
+                
+                // Pastikan selalu tersedia 10 pertanyaan dengan variasi urutan opsi
+                const selected = [];
+                for (let i = 0; i < count; i++) {
+                    const item = shuffled[i % shuffled.length];
+                    selected.push({
+                        topic: item.topic,
+                        visual: item.visual,
+                        text: item.text,
+                        options: this.shuffle(item.options),
+                        answer: item.answer,
+                        explain: item.explain
+                    });
+                }
+                return selected;
+            },
+
+            buildSession(island, grade, level) {
+                if (island === 'math') {
+                    return this.generateMathQuestions(grade, level, 10);
+                }
+                return this.getCuratedQuestions(island, grade, level, 10);
+            }
+        };
+
+        /**
+         * BANK SOAL KURASI INDONESIA (BAHASA, SAINS, PENGETAHUAN UMUM)
+         * Dirancang ramah anak, edukatif, dan sesuai kurikulum SD Indonesia.
+         */
+        const QUESTION_BANK = {
+            lang: {
+                lower: [
+                    { topic: 'BAHASA • KOSAKATA', visual: '☀️ 🐓', text: 'Matahari terbit di sebelah timur pada waktu ...', options: ['Pagi hari', 'Malam hari', 'Tengah malam', 'Sore gelap'], answer: 'Pagi hari', explain: 'Matahari terbit di pagi hari saat ayam berkokok dan kita bersiap ke sekolah.' },
+                    { topic: 'BAHASA • ANTONIM (LAWAN KATA)', visual: '🐘 🐜', text: 'Gajah bertubuh besar, sedangkan semut bertubuh ...', options: ['Kecil', 'Tinggi', 'Panjang', 'Berat'], answer: 'Kecil', explain: 'Lawan kata (antonim) dari besar adalah kecil.' },
+                    { topic: 'BAHASA • SUSUNAN KALIMAT', visual: '📖 👧', text: 'Susunlah kata berikut menjadi kalimat yang benar: "membaca – Siti – buku"', options: ['Siti membaca buku', 'Buku Siti membaca', 'Membaca buku Siti', 'Siti buku membaca'], answer: 'Siti membaca buku', explain: 'Kalimat yang baik diawali subjek (Siti), predikat (membaca), dan objek (buku).' },
+                    { topic: 'BAHASA • EJAAN & HURUF KAPITAL', visual: '✍️', text: 'Penulisan nama orang yang benar adalah ...', options: ['Budi Santoso', 'budi santoso', 'bUDI sANTOSO', 'Budi santoso'], answer: 'Budi Santoso', explain: 'Huruf pertama pada setiap kata nama orang harus menggunakan huruf kapital (huruf besar).' },
+                    { topic: 'BAHASA • MEMBACA CERITA', visual: '🐱 🥛', text: 'Bacalah: "Mimi adalah kucing kesayangan Rina. Mimi suka minum susu hangat." Apa minuman kesukaan Mimi?', options: ['Susu hangat', 'Air es', 'Jus jeruk', 'Teh manis'], answer: 'Susu hangat', explain: 'Pada kalimat kedua dijelaskan bahwa Mimi suka minum susu hangat.' },
+                    { topic: 'BAHASA • KATA SAPAAN', visual: '🤝 😊', text: 'Jika kamu tidak sengaja menyenggol teman, kata yang sebaiknya diucapkan adalah ...', options: ['Maaf', 'Tolong', 'Terima kasih', 'Permisi'], answer: 'Maaf', explain: 'Kita mengucapkan kata "Maaf" saat melakukan kesalahan atau ketidaksengajaan.' },
+                    { topic: 'BAHASA • SINONIM (PERSAMAAN KATA)', visual: '😄', text: 'Persamaan kata dari "senang" adalah ...', options: ['Gembira', 'Sedih', 'Marah', 'Takut'], answer: 'Gembira', explain: 'Senang dan gembira memiliki arti yang sama.' },
+                    { topic: 'BAHASA • TANDA BACA', visual: '❓', text: 'Kalimat "Di mana rumahmu..." harus diakhiri dengan tanda baca ...', options: ['Tanda tanya (?)', 'Tanda seru (!)', 'Tanda koma (,)', 'Tanda titik (.)'], answer: 'Tanda tanya (?)', explain: 'Kalimat yang menanyakan sesuatu selalu diakhiri dengan tanda tanya (?).' },
+                    { topic: 'BAHASA • KOSAKATA BENDA', visual: '🧹', text: 'Alat yang digunakan untuk menyapu lantai kelas agar bersih adalah ...', options: ['Sapu', 'Penghapus', 'Penggaris', 'Kemoceng'], answer: 'Sapu', explain: 'Sapu digunakan untuk membersihkan debu dan kotoran di lantai.' },
+                    { topic: 'BAHASA • MEMAHAMI DONGENG', visual: '🐢 🐇', text: 'Dalam cerita Kura-kura dan Kelinci, mengapa Kura-kura bisa menang lomba lari?', options: ['Karena tekun dan tidak menyerah', 'Karena kelinci tidak ikut lomba', 'Karena kura-kura naik sepeda', 'Karena jalannya sangat pendek'], answer: 'Karena tekun dan tidak menyerah', explain: 'Kura-kura berjalan terus dengan tekun tanpa sombong sehingga berhasil sampai garis finis lebih dulu.' }
+                ],
+                middle: [
+                    { topic: 'BAHASA • IDE POKOK PARAGRAF', visual: '🌳 🌿', text: 'Bacalah: "Pohon bakau sangat bermanfaat bagi pantai. Akarnya dapat menahan ombak agar tidak terjadi abrasi." Apa bahasan utama paragraf tersebut?', options: ['Manfaat pohon bakau', 'Cara menanam padi', 'Jenis ikan di laut', 'Cuaca di pegunungan'], answer: 'Manfaat pohon bakau', explain: 'Kalimat pertama menjadi gagasan utama yang menjelaskan manfaat pohon bakau.' },
+                    { topic: 'BAHASA • ANTONIM', visual: '🔄', text: 'Antonim (lawan kata) dari kata "hemat" adalah ...', options: ['Boros', 'Rajin', 'Cermat', 'Cepat'], answer: 'Boros', explain: 'Hemat berarti tidak menghamburkan uang/barang, lawan katanya adalah boros.' },
+                    { topic: 'BAHASA • KATA BAKU', visual: '📝', text: 'Manakah penulisan kata baku yang benar dalam bahasa Indonesia?', options: ['Apotek', 'Apotik', 'Obat-obattan', 'Nafas'], answer: 'Apotek', explain: 'Menurut Kamus Besar Bahasa Indonesia (KBBI), bentuk baku yang benar adalah "Apotek".' },
+                    { topic: 'BAHASA • KALIMAT TANYA', visual: '🕵️', text: 'Kata tanya yang digunakan untuk menanyakan waktu kejadian adalah ...', options: ['Kapan', 'Siapa', 'Mengapa', 'Berapa'], answer: 'Kapan', explain: 'Kata tanya "Kapan" digunakan untuk menanyakan waktu (hari, tanggal, jam).' },
+                    { topic: 'BAHASA • SINONIM', visual: '💡', text: 'Sinonim dari kata "cerdas" adalah ...', options: ['Pandai', 'Malas', 'Lambat', 'Lemah'], answer: 'Pandai', explain: 'Cerdas memiliki arti yang sama dengan pandai atau pintar.' },
+                    { topic: 'BAHASA • IMBUHAN', visual: '🏃', text: 'Kata dasar "lari" jika diberi awalan "ber-" menjadi ...', options: ['Berlari', 'Belari', 'Ber-lari', 'Melari'], answer: 'Berlari', explain: 'Awalan ber- + lari ditulis serangkai menjadi "berlari".' },
+                    { topic: 'BAHASA • PERIBAHASA', visual: '🌊 💧', text: 'Arti peribahasa "Sedikit demi sedikit lama-lama menjadi bukit" adalah ...', options: ['Menabung sedikit tiap hari akan terkumpul banyak', 'Gunung terbuat dari pasir pantai', 'Kita harus mendaki bukit setiap pagi', 'Air hujan selalu mengalir ke laut'], answer: 'Menabung sedikit tiap hari akan terkumpul banyak', explain: 'Peribahasa ini mengajarkan kesabaran dan ketekunan dalam menabung atau belajar.' },
+                    { topic: 'BAHASA • UNSUR CERITA', visual: '🎭', text: 'Orang atau hewan yang berperan dalam sebuah cerita disebut ...', options: ['Tokoh', 'Latar', 'Judul', 'Sampul'], answer: 'Tokoh', explain: 'Tokoh adalah pelaku yang mengalami peristiwa dalam cerita.' },
+                    { topic: 'BAHASA • KATA DEPAN', visual: '🏫', text: 'Penulisan kata depan "di" yang tepat terdapat pada kalimat ...', options: ['Adik bermain di halaman.', 'Buku itu dibaca oleh kakak.', 'Bola dilempar ke atas.', 'Kue dimakan semut.'], answer: 'Adik bermain di halaman.', explain: '"di" sebagai kata depan penunjuk tempat (di halaman) ditulis terpisah.' },
+                    { topic: 'BAHASA • PUISI ANAK', visual: '🌈', text: 'Bait puisi yang menggambarkan keindahan alam setelah hujan biasanya bertema ...', options: ['Pelangi', 'Kemacetan', 'Pasar malam', 'Olahraga'], answer: 'Pelangi', explain: 'Pelangi muncul setelah hujan reda dan sering dijadikan tema puisi keindahan alam.' }
+                ],
+                upper: [
+                    { topic: 'BAHASA • MAJAS PERSONIFIKASI', visual: '🍃 💃', text: '"Daun kelapa melambai-lambai tertiup angin pantai." Kalimat ini menggunakan majas ...', options: ['Personifikasi', 'Hiperbola', 'Metafora', 'Ironi'], answer: 'Personifikasi', explain: 'Personifikasi mengumpamakan benda mati (daun) seolah-olah bisa melakukan aktivitas manusia (melambai).' },
+                    { topic: 'BAHASA • KALIMAT EFEKTIF', visual: '✨', text: 'Manakah kalimat efektif yang paling tepat?', options: ['Para siswa sedang belajar di kelas.', 'Para siswa-siswa sedang belajar di kelas.', 'Semua para siswa belajar di dalam kelas.', 'Siswa-siswa semuanya pada belajar.'], answer: 'Para siswa sedang belajar di kelas.', explain: 'Kata "para" sudah bermakna jamak (banyak), sehingga tidak perlu mengulang kata "siswa-siswa".' },
+                    { topic: 'BAHASA • UNSUR INTRINSIK', visual: '🏰 ⏰', text: 'Keterangan mengenai tempat, waktu, dan suasana terjadinya cerita disebut ...', options: ['Latar (Setting)', 'Alur (Plot)', 'Amanat', 'Sudut pandang'], answer: 'Latar (Setting)', explain: 'Latar meliputi latar tempat, latar waktu, dan latar suasana dalam cerita.' },
+                    { topic: 'BAHASA • KATA BAKU', visual: '📚', text: 'Pilihlah kelompok kata baku yang seluruhnya benar:', options: ['Ijazah, nasihat, risiko', 'Ijasah, nasehat, resiko', 'Ijazah, nasehat, risiko', 'Ijasah, nasihat, resiko'], answer: 'Ijazah, nasihat, risiko', explain: 'Sesuai KBBI, penulisan baku yang benar adalah ijazah, nasihat, dan risiko.' },
+                    { topic: 'BAHASA • PANTUN NASIHAT', visual: '📜', text: 'Baris ke-3 dan ke-4 pada sebuah pantun disebut bagian ...', options: ['Isi pantun', 'Sampiran', 'Judul', 'Penutup surat'], answer: 'Isi pantun', explain: 'Pantun terdiri atas 4 baris: baris 1–2 adalah sampiran, sedangkan baris 3–4 adalah isi pantun.' },
+                    { topic: 'BAHASA • SINONIM', visual: '🔍', text: 'Sinonim dari kata "observasi" dalam laporan pengamatan adalah ...', options: ['Pengamatan', 'Perjalanan', 'Percakapan', 'Perhitungan'], answer: 'Pengamatan', explain: 'Observasi berarti peninjauan atau pengamatan secara cermat.' },
+                    { topic: 'BAHASA • KONJUNGSI (KATA HUBUNG)', visual: '🔗', text: '"Rina rajin berlatih ... ia berhasil menjuarai lomba pidato." Kata hubung yang tepat adalah ...', options: ['sehingga', 'tetapi', 'sedangkan', 'melainkan'], answer: 'sehingga', explain: 'Kata hubung "sehingga" menyatakan hubungan sebab-akibat.' },
+                    { topic: 'BAHASA • TEKS EKSPLANASI', visual: '🌋 🌧️', text: 'Teks yang menjelaskan proses terjadinya fenomena alam seperti hujan atau pelangi disebut ...', options: ['Teks eksplanasi', 'Teks prosedur', 'Teks pantun', 'Teks iklan'], answer: 'Teks eksplanasi', explain: 'Teks eksplanasi bertujuan menjelaskan proses "mengapa" dan "bagaimana" suatu peristiwa terjadi.' },
+                    { topic: 'BAHASA • AMANAT CERITA', visual: '💡', text: 'Pesan moral yang ingin disampaikan penulis kepada pembaca melalui cerita disebut ...', options: ['Amanat', 'Tema', 'Watak', 'Sinopsis'], answer: 'Amanat', explain: 'Amanat adalah pesan kebaikan atau pelajaran hidup yang bisa dipetik dari sebuah cerita.' },
+                    { topic: 'BAHASA • RINGKASAN', visual: '📋', text: 'Kegiatan menyajikan bacaan yang panjang menjadi lebih singkat dengan mempertahankan ide pokok disebut ...', options: ['Meringkas', 'Menyalin', 'Mendongeng', 'Membaca nyaring'], answer: 'Meringkas', explain: 'Meringkas (merangkum) adalah menyarikan inti bacaan secara singkat dan padat.' }
+                ]
+            },
+
+            sci: {
+                lower: [
+                    { topic: 'SAINS • TUBUH MANUSIA', visual: '👀 👃 👂', text: 'Bagian tubuh yang kita gunakan untuk melihat indahnya pelangi adalah ...', options: ['Mata', 'Telinga', 'Hidung', 'Lidah'], answer: 'Mata', explain: 'Mata adalah indra penglihatan yang membantu kita melihat warna dan bentuk.' },
+                    { topic: 'SAINS • HEWAN', visual: '🐟 🌊', text: 'Ikan bernapas di dalam air menggunakan ...', options: ['Insang', 'Paru-paru', 'Sayap', 'Kaki'], answer: 'Insang', explain: 'Ikan memiliki insang di sisi kepalanya untuk mengambil oksigen dari dalam air.' },
+                    { topic: 'SAINS • TUMBUHAN', visual: '🌱 💧 ☀️', text: 'Supaya tumbuh subur dan tidak layu, tanaman harus rajin ...', options: ['Disiram air dan diberi cahaya matahari', 'Disimpan di dalam lemari gelap', 'Ditutup plastik rapat', 'Diberi air garam setiap hari'], answer: 'Disiram air dan diberi cahaya matahari', explain: 'Tumbuhan membutuhkan air dan sinar matahari untuk membuat makanannya.' },
+                    { topic: 'SAINS • LINGKUNGAN', visual: '🗑️ ♻️', text: 'Membuang sampah plastik ke sungai dapat menyebabkan ...', options: ['Banjir dan air sungai kotor', 'Air sungai menjadi jernih', 'Ikan bertambah banyak', 'Udara menjadi harum'], answer: 'Banjir dan air sungai kotor', explain: 'Sampah menyumbat aliran sungai dan mencemari tempat tinggal ikan.' },
+                    { topic: 'SAINS • BENDA LANGIT', visual: '🌙 ✨', text: 'Benda langit yang tampak bersinar terang pada malam hari adalah ...', options: ['Bulan dan bintang', 'Matahari dan pelangi', 'Awan mendung', 'Pesawat terbang'], answer: 'Bulan dan bintang', explain: 'Pada malam hari, kita dapat melihat bulan dan kelap-kelip bintang di langit.' },
+                    { topic: 'SAINS • GERAK HEWAN', visual: '🐦 🦅', text: 'Burung dapat terbang tinggi di udara karena memiliki ...', options: ['Sayap', 'Sirip', 'Tanduk', 'Cangkang'], answer: 'Sayap', explain: 'Sayap membantu burung mengepak dan melayang di udara.' },
+                    { topic: 'SAINS • KEBERSIHAN DIRI', visual: '🦷 🪥', text: 'Kita sebaiknya menggosok gigi secara teratur setelah makan dan sebelum tidur agar ...', options: ['Gigi sehat dan tidak berlubang', 'Gigi cepat tanggal', 'Perut terasa lapar', 'Rambut menjadi panjang'], answer: 'Gigi sehat dan tidak berlubang', explain: 'Menggosok gigi membersihkan sisa makanan agar kuman tidak merusak gigi.' },
+                    { topic: 'SAINS • MAKANAN HEWAN', visual: '🐄 🐐', text: 'Sapi dan kambing adalah hewan pemakan tumbuhan seperti ...', options: ['Rumput hijau', 'Daging ayam', 'Ikan laut', 'Batu kerikil'], answer: 'Rumput hijau', explain: 'Sapi dan kambing memakan rumput dan dedaunan.' },
+                    { topic: 'SAINS • WUJUD BENDA', visual: '🧊 💧', text: 'Es batu yang dibiarkan di tempat panas lama-kelamaan akan berubah menjadi ...', options: ['Air (mencair)', 'Batu keras', 'Kayu kering', 'Asap hitam'], answer: 'Air (mencair)', explain: 'Es batu yang terkena panas akan mencair menjadi air.' },
+                    { topic: 'SAINS • BAGIAN TUMBUHAN', visual: '🌺', text: 'Bagian tumbuhan yang berada di dalam tanah dan menyerap air adalah ...', options: ['Akar', 'Bunga', 'Buah', 'Ranting'], answer: 'Akar', explain: 'Akar menancap di tanah untuk menyerap air dan mengokohkan tumbuhan.' }
+                ],
+                middle: [
+                    { topic: 'SAINS • DAUR HIDUP HEWAN', visual: '🐛 ➡️ 🦋', text: 'Urutan metamorfosis kupu-kupu yang benar adalah ...', options: ['Telur → Ulat → Kepompong → Kupu-kupu', 'Ulat → Telur → Kupu-kupu → Kepompong', 'Telur → Kepompong → Ulat → Kupu-kupu', 'Kupu-kupu → Ulat → Telur → Kepompong'], answer: 'Telur → Ulat → Kepompong → Kupu-kupu', explain: 'Kupu-kupu mengalami metamorfosis sempurna dimulai dari telur, menetas menjadi ulat, menjadi kepompong, lalu kupu-kupu dewasa.' },
+                    { topic: 'SAINS • FOTOSINTESIS', visual: '🌿 ☀️', text: 'Proses tumbuhan hijau membuat makanannya sendiri dengan bantuan cahaya matahari disebut ...', options: ['Fotosintesis', 'Respirasi', 'Evaporasi', 'Adaptasi'], answer: 'Fotosintesis', explain: 'Fotosintesis terjadi pada daun yang mengandung klorofil (zat hijau daun) dengan bantuan sinar matahari.' },
+                    { topic: 'SAINS • SUMBER ENERGI', visual: '☀️', text: 'Sumber energi panas dan cahaya terbesar bagi kehidupan di Bumi adalah ...', options: ['Matahari', 'Bulan', 'Baterai', 'Lampu jalan'], answer: 'Matahari', explain: 'Matahari memancarkan energi panas dan cahaya yang menghangatkan Bumi.' },
+                    { topic: 'SAINS • PERUBAHAN WUJUD', visual: '♨️ 💧', text: 'Perubahan wujud benda dari cair menjadi gas (seperti air mendidih menjadi uap) disebut ...', options: ['Menguap', 'Membeku', 'Mencair', 'Menyublim'], answer: 'Menguap', explain: 'Air yang dipanaskan akan berubah menjadi uap air; proses ini disebut menguap.' },
+                    { topic: 'SAINS • PENGGOLONGAN HEWAN', visual: '🦁 🐊', text: 'Hewan pemakan daging seperti singa, elang, dan buaya disebut ...', options: ['Karnivora', 'Herbivora', 'Omnivora', 'Insektivora'], answer: 'Karnivora', explain: 'Karnivora adalah kelompok hewan pemakan daging.' },
+                    { topic: 'SAINS • GAYA & GERAK', visual: '🧲', text: 'Benda di bawah ini yang dapat ditarik kuat oleh magnet adalah ...', options: ['Paku besi', 'Penghapus karet', 'Pensil kayu', 'Sedotan plastik'], answer: 'Paku besi', explain: 'Magnet dapat menarik benda-benda logam tertentu seperti besi dan baja.' },
+                    { topic: 'SAINS • SIKLUS AIR', visual: '🌧️ ☁️', text: 'Titik-titik air yang berkumpul di awan dan jatuh ke permukaan Bumi disebut ...', options: ['Hujan (Presipitasi)', 'Pelangi', 'Angin topan', 'Gempa'], answer: 'Hujan (Presipitasi)', explain: 'Uap air yang mengembun di awan menjadi berat dan turun ke Bumi sebagai hujan.' },
+                    { topic: 'SAINS • RANGKA MANUSIA', visual: '🦴', text: 'Fungsi utama tulang tengkorak pada manusia adalah melindungi ...', options: ['Otak', 'Jantung', 'Paru-paru', 'Lambung'], answer: 'Otak', explain: 'Tulang tengkorak yang keras berfungsi melindungi organ penting di kepala yaitu otak.' },
+                    { topic: 'SAINS • ENERGI ALTERNATIF', visual: '🌬️ ⚡', text: 'Kincir angin raksasa memanfaatkan energi angin untuk menghasilkan ...', options: ['Energi listrik', 'Energi minyak bumi', 'Energi batu bara', 'Energi suara'], answer: 'Energi listrik', explain: 'Pembangkit Listrik Tenaga Bayu (PLTB) mengubah energi gerak angin menjadi listrik.' },
+                    { topic: 'SAINS • PELESTARIAN ALAM', visual: '🌲 🌱', text: 'Kegiatan menanam kembali hutan yang gundul disebut ...', options: ['Reboisasi', 'Terasering', 'Irigasi', 'Erosi'], answer: 'Reboisasi', explain: 'Reboisasi adalah penghijauan kembali kawasan hutan agar mencegah banjir dan tanah longsor.' }
+                ],
+                upper: [
+                    { topic: 'SAINS • TATA SURYA', visual: '🪐 ☀️', text: 'Planet terbesar dalam tata surya kita adalah ...', options: ['Jupiter', 'Mars', 'Merkurius', 'Venus'], answer: 'Jupiter', explain: 'Jupiter adalah planet ke-5 dari Matahari dan merupakan planet terbesar di tata surya.' },
+                    { topic: 'SAINS • SISTEM PERNAPASAN', visual: '🫁', text: 'Pertukaran gas oksigen dan karbon dioksida di dalam paru-paru terjadi pada bagian ...', options: ['Alveolus', 'Kerongkongan', 'Lambung', 'Jantung'], answer: 'Alveolus', explain: 'Alveolus adalah gelembung-gelembung halus di paru-paru tempat pertukaran oksigen dengan karbon dioksida.' },
+                    { topic: 'SAINS • PERPINDAHAN PANAS', visual: '🥄 ☕', text: 'Ujung sendok logam terasa panas saat digunakan mengaduk teh panas. Perpindahan panas ini disebut ...', options: ['Konduksi', 'Konveksi', 'Radiasi', 'Isolasi'], answer: 'Konduksi', explain: 'Konduksi adalah perpindahan panas melalui zat perantara padat (logam) tanpa disertai perpindahan partikel zatnya.' },
+                    { topic: 'SAINS • RANTAI MAKANAN', visual: '🌾 ➡️ 🐁 ➡️ 🐍 ➡️ 🦅', text: 'Pada rantai makanan "Padi → Tikus → Ular → Elang", peran ular adalah sebagai ...', options: ['Konsumen tingkat II', 'Produsen', 'Konsumen tingkat I', 'Pengurai'], answer: 'Konsumen tingkat II', explain: 'Padi adalah produsen, tikus konsumen I, dan ular yang memakan tikus adalah konsumen tingkat II.' },
+                    { topic: 'SAINS • ROTASI BUMI', visual: '🌍 🔄', text: 'Perputaran Bumi pada porosnya (rotasi Bumi) mengakibatkan terjadinya ...', options: ['Siang dan malam', 'Perubahan musim tahunan', 'Gerhana bulan total', 'Pasang surut ekstrem'], answer: 'Siang dan malam', explain: 'Bumi berotasi selama 24 jam sehingga bagian yang menghadap Matahari mengalami siang dan yang membelakangi mengalami malam.' },
+                    { topic: 'SAINS • RANGKAIAN LISTRIK', visual: '💡 🔋', text: 'Jika satu lampu padam pada rangkaian listrik di rumah dan lampu lainnya tetap menyala, rangkaian tersebut disusun secara ...', options: ['Paralel', 'Seri', 'Terbuka', 'Terputus'], answer: 'Paralel', explain: 'Rangkaian paralel memiliki jalur bercabang sehingga jika satu cabang diputus, arus tetap mengalir ke cabang lain.' },
+                    { topic: 'SAINS • ADAPTASI TUMBUHAN', visual: '🌵', text: 'Tumbuhan kaktus memiliki daun berbentuk duri yang bertujuan untuk ...', options: ['Mengurangi penguapan air', 'Menarik serangga pemakan daun', 'Mempercepat pembusukan batang', 'Menyimpan biji di udara'], answer: 'Mengurangi penguapan air', explain: 'Kaktus hidup di daerah kering, sehingga daunnya mengecil menjadi duri agar air tidak mudah menguap.' },
+                    { topic: 'SAINS • SISTEM PEREDARAN DARAH', visual: '❤️', text: 'Organ tubuh manusia yang berfungsi memompa darah ke seluruh tubuh adalah ...', options: ['Jantung', 'Ginjal', 'Hati', 'Pankreas'], answer: 'Jantung', explain: 'Jantung bekerja memompa darah yang membawa oksigen dan sari makanan ke seluruh tubuh.' },
+                    { topic: 'SAINS • PLANET MERAH', visual: '🔴 🪐', text: 'Planet yang dijuluki sebagai "Planet Merah" karena permukaan tanahnya mengandung banyak besi oksida adalah ...', options: ['Mars', 'Saturnus', 'Uranus', 'Neptunus'], answer: 'Mars', explain: 'Mars tampak kemerahan karena kandungan karat besi pada debu dan bebatuannya.' },
+                    { topic: 'SAINS • SIMBIOSIS', visual: '🐝 🌸', text: 'Hubungan antara lebah yang mendapat nektar dan bunga yang terbantu penyerbukannya disebut simbiosis ...', options: ['Mutualisme', 'Parasitisme', 'Komensalisme', 'Kompetisi'], answer: 'Mutualisme', explain: 'Simbiosis mutualisme adalah hubungan dua makhluk hidup yang saling menguntungkan.' }
+                ]
+            },
+
+            gk: {
+                lower: [
+                    { topic: 'UMUM • BENDERA NEGARA', visual: '🇮🇩', text: 'Warna bendera negara kita Indonesia adalah ...', options: ['Merah dan Putih', 'Merah dan Biru', 'Putih dan Hijau', 'Kuning dan Merah'], answer: 'Merah dan Putih', explain: 'Bendera negara Indonesia adalah Sang Saka Merah Putih. Merah berarti berani, putih berarti suci.' },
+                    { topic: 'UMUM • LAMBANG NEGARA', visual: '🦅', text: 'Lambang negara Indonesia adalah ...', options: ['Garuda Pancasila', 'Harimau Sumatera', 'Komodo', 'Elang Jawa'], answer: 'Garuda Pancasila', explain: 'Lambang negara Indonesia adalah Burung Garuda Pancasila dengan semboyan Bhinneka Tunggal Ika.' },
+                    { topic: 'UMUM • PANCASILA', visual: '⭐', text: 'Sila pertama Pancasila berbunyi "Ketuhanan Yang Maha Esa" dilambangkan dengan gambar ...', options: ['Bintang', 'Rantai emas', 'Pohon beringin', 'Kepala banteng'], answer: 'Bintang', explain: 'Simbol sila ke-1 Pancasila adalah Bintang emas.' },
+                    { topic: 'UMUM • LAGU KEBANGSAAN', visual: '🎶 🇮🇩', text: 'Judul lagu kebangsaan negara Indonesia adalah ...', options: ['Indonesia Raya', 'Garuda Pancasila', 'Balonku', 'Pelangi-pelangi'], answer: 'Indonesia Raya', explain: 'Lagu kebangsaan Indonesia adalah "Indonesia Raya" ciptaan W.R. Supratman.' },
+                    { topic: 'UMUM • KEBIASAAN BAIK', visual: '🚦 🚶', text: 'Saat lampu lalu lintas berwarna merah menyala, semua kendaraan harus ...', options: ['Berhenti', 'Berjalan cepat', 'Membunyikan klakson', 'Berbelok kanan'], answer: 'Berhenti', explain: 'Lampu merah berarti berhenti, kuning hati-hati, dan hijau jalan.' },
+                    { topic: 'UMUM • HARI KEMERDEKAAN', visual: '🎉 🇮🇩', text: 'Bangsa Indonesia merayakan Hari Kemerdekaan setiap tanggal ...', options: ['17 Agustus', '1 Januari', '21 April', '2 Mei'], answer: '17 Agustus', explain: 'Indonesia merdeka pada tanggal 17 Agustus 1945.' },
+                    { topic: 'UMUM • TOLERANSI', visual: '🤝 👧👦', text: 'Jika ada teman yang berbeda suku atau agama dengan kita, sikap kita sebaiknya ...', options: ['Saling menghormati dan berteman baik', 'Mengejek logat bicaranya', 'Tidak mau bermain bersama', 'Memaksakan kehendak kita'], answer: 'Saling menghormati dan berteman baik', explain: 'Sesuai semboyan Bhinneka Tunggal Ika, kita harus rukun meski berbeda-beda.' },
+                    { topic: 'UMUM • ARAH MATA ANGIN', visual: '🧭', text: 'Lawan dari arah Timur adalah arah ...', options: ['Barat', 'Utara', 'Selatan', 'Tenggara'], answer: 'Barat', explain: 'Matahari terbit di Timur dan terbenam di arah sebaliknya yaitu Barat.' },
+                    { topic: 'UMUM • PROFESI', visual: '👨‍🚒 🚒', text: 'Petugas yang bertugas memadamkan api saat terjadi kebakaran adalah ...', options: ['Pemadam kebakaran', 'Nelayan', 'Koki', 'Arsitek'], answer: 'Pemadam kebakaran', explain: 'Petugas pemadam kebakaran membantu menyelamatkan warga dan memadamkan api.' },
+                    { topic: 'UMUM • PANCASILA SILA KE-3', visual: '🌳', text: 'Simbol sila ketiga Pancasila "Persatuan Indonesia" adalah ...', options: ['Pohon beringin', 'Padi dan kapas', 'Bintang', 'Rantai'], answer: 'Pohon beringin', explain: 'Pohon beringin yang rindang melambangkan tempat berteduh dan persatuan seluruh rakyat Indonesia.' }
+                ],
+                middle: [
+                    { topic: 'UMUM • BUDAYA INDONESIA', visual: '🎭 🏝️', text: 'Tari Kecak dan Tari Pendet adalah tarian tradisional terkenal yang berasal dari provinsi ...', options: ['Bali', 'Jawa Barat', 'Sumatera Utara', 'Papua'], answer: 'Bali', explain: 'Tari Kecak dan Tari Pendet merupakan warisan seni tari khas Pulau Bali.' },
+                    { topic: 'UMUM • RUMAH ADAT', visual: '🏠', text: 'Rumah Gadang yang memiliki atap melengkung runcing seperti tanduk kerbau berasal dari ...', options: ['Sumatera Barat', 'Kalimantan Timur', 'Sulawesi Selatan', 'Maluku'], answer: 'Sumatera Barat', explain: 'Rumah Gadang adalah rumah adat masyarakat Minangkabau di Sumatera Barat.' },
+                    { topic: 'UMUM • GEOGRAFI NUSANTARA', visual: '🗺️', text: 'Pulau terbesar di Indonesia yang juga dilalui garis khatulistiwa adalah Pulau ...', options: ['Kalimantan', 'Jawa', 'Bali', 'Madura'], answer: 'Kalimantan', explain: 'Kalimantan merupakan pulau terbesar di wilayah Indonesia (dan terbesar ketiga di dunia).' },
+                    { topic: 'UMUM • ALAT MUSIK TRADISIONAL', visual: '🎶 🎋', text: 'Alat musik tradisional dari Jawa Barat yang terbuat dari bambu dan dimainkan dengan cara digoyangkan adalah ...', options: ['Angklung', 'Sasando', 'Tifa', 'Gamelan'], answer: 'Angklung', explain: 'Angklung berasal dari Jawa Barat dan telah diakui UNESCO sebagai warisan budaya dunia.' },
+                    { topic: 'UMUM • PAHLAWAN NASIONAL', visual: '👩 🇮🇩', text: 'Pahlawan wanita dari Jepara yang memperjuangkan pendidikan bagi kaum perempuan Indonesia adalah ...', options: ['R.A. Kartini', 'Cut Nyak Dien', 'Dewi Sartika', 'Fatmawati'], answer: 'R.A. Kartini', explain: 'Raden Adjeng Kartini lahir pada 21 April dan dikenal sebagai pelopor kebangkitan perempuan pribumi.' },
+                    { topic: 'UMUM • SATWA LANGKA', visual: '🦎', text: 'Hewan purba kadal raksasa yang hanya hidup di Pulau Komodo, Nusa Tenggara Timur adalah ...', options: ['Komodo', 'Anoa', 'Cenderawasih', 'Orangutan'], answer: 'Komodo', explain: 'Komodo adalah spesies kadal terbesar di dunia yang dilindungi di Taman Nasional Komodo, NTT.' },
+                    { topic: 'UMUM • SEJARAH KEMERDEKAAN', visual: '🎙️ 🇮🇩', text: 'Tokoh proklamator yang membacakan teks Proklamasi Kemerdekaan Indonesia adalah ...', options: ['Ir. Soekarno', 'Ki Hajar Dewantara', 'Jenderal Sudirman', 'Bung Tomo'], answer: 'Ir. Soekarno', explain: 'Ir. Soekarno didampingi Drs. Mohammad Hatta membacakan Proklamasi pada 17 Agustus 1945.' },
+                    { topic: 'UMUM • PANCASILA SILA KE-5', visual: '🌾 ☁️', text: 'Padi dan kapas pada perisai Garuda Pancasila melambangkan kebutuhan pokok rakyat pada sila ke-...', options: ['5 (Keadilan Sosial)', '1 (Ketuhanan)', '2 (Kemanusiaan)', '3 (Persatuan)'], answer: '5 (Keadilan Sosial)', explain: 'Padi (pangan) dan kapas (sandang) adalah simbol sila kelima Pancasila.' },
+                    { topic: 'UMUM • KEARIFAN LOKAL', visual: '🤝', text: 'Tradisi bekerja sama membersihkan lingkungan kampung secara sukarela disebut ...', options: ['Gotong royong', 'Kompetisi', 'Individualisme', 'Musyawarah'], answer: 'Gotong royong', explain: 'Gotong royong adalah ciri khas bangsa Indonesia dalam menyelesaikan pekerjaan bersama-sama.' },
+                    { topic: 'UMUM • SENJATA TRADISIONAL', visual: '🗡️', text: 'Rencong adalah senjata tradisional yang berasal dari daerah ...', options: ['Aceh', 'Jawa Tengah', 'Bali', 'Papua'], answer: 'Aceh', explain: 'Rencong merupakan senjata tradisional khas masyarakat Aceh.' }
+                ],
+                upper: [
+                    { topic: 'UMUM • GEOGRAFI INDONESIA', visual: '🌏', text: 'Secara geografis, wilayah Indonesia terletak di antara dua benua yaitu Benua Asia dan Benua ...', options: ['Australia', 'Afrika', 'Eropa', 'Amerika'], answer: 'Australia', explain: 'Indonesia berada di posisi silang antara Benua Asia dan Benua Australia, serta Samudra Hindia dan Pasifik.' },
+                    { topic: 'UMUM • SEJARAH SUMPAH PEMUDA', visual: '✊ 🇮🇩', text: 'Ikrar Sumpah Pemuda (Satu Nusa, Satu Bangsa, Satu Bahasa) dicetuskan pada tanggal ...', options: ['28 Oktober 1928', '17 Agustus 1945', '20 Mei 1908', '10 November 1945'], answer: '28 Oktober 1928', explain: 'Sumpah Pemuda dihasilkan dalam Kongres Pemuda II pada 28 Oktober 1928.' },
+                    { topic: 'UMUM • ASEAN', visual: '🌐 🤝', text: 'Indonesia adalah salah satu negara pendiri organisasi kerja sama negara-negara Asia Tenggara yaitu ...', options: ['ASEAN', 'PBB', 'UNESCO', 'OPEC'], answer: 'ASEAN', explain: 'ASEAN didirikan pada 8 Agustus 1967 di Bangkok oleh 5 negara termasuk Indonesia.' },
+                    { topic: 'UMUM • PENDIDIKAN NASIONAL', visual: '🎓', text: 'Bapak Pendidikan Nasional Indonesia yang mendirikan Taman Siswa dan mencetuskan semboyan "Tut Wuri Handayani" adalah ...', options: ['Ki Hajar Dewantara', 'Mohammad Hatta', 'Ahmad Dahlan', 'Hasyim Asy\'ari'], answer: 'Ki Hajar Dewantara', explain: 'Hari lahir Ki Hajar Dewantara (2 Mei) diperingati sebagai Hari Pendidikan Nasional.' },
+                    { topic: 'UMUM • KEBERAGAMAN BUDAYA', visual: '🖼️', text: 'Kain tradisional Indonesia yang proses pembuatannya menggunakan malam (lilin) dan canting serta diakui UNESCO adalah ...', options: ['Batik', 'Ulos', 'Songket', 'Tenun Ikat'], answer: 'Batik', explain: 'Batik Indonesia ditetapkan sebagai Warisan Kemanusiaan untuk Budaya Lisan dan Nonbendawi oleh UNESCO pada 2 Oktober 2009.' },
+                    { topic: 'UMUM • KENAMPAKAN ALAM', visual: '🏔️', text: 'Danau vulkanik terbesar di Indonesia dan Asia Tenggara yang terletak di Sumatera Utara adalah ...', options: ['Danau Toba', 'Danau Sentani', 'Danau Singkarak', 'Danau Kelimutu'], answer: 'Danau Toba', explain: 'Danau Toba terbentuk dari letusan gunung berapi purba dan memiliki Pulau Samosir di tengahnya.' },
+                    { topic: 'UMUM • PEMERINTAHAN', visual: '🏛️', text: 'Dasar negara Republik Indonesia yang tercantum dalam Pembukaan UUD 1945 alinea keempat adalah ...', options: ['Pancasila', 'Bhinneka Tunggal Ika', 'Sumpah Pemuda', 'Wawasan Nusantara'], answer: 'Pancasila', explain: 'Pancasila merupakan dasar negara dan pandangan hidup bangsa Indonesia.' },
+                    { topic: 'UMUM • HARI PAHLAWAN', visual: '🎖️', text: 'Pertempuran besar di Surabaya pada 10 November 1945 diperingati setiap tahun sebagai Hari ...', options: ['Pahlawan', 'Kebangkitan Nasional', 'Kesaktian Pancasila', 'Sumpah Pemuda'], answer: 'Pahlawan', explain: 'Pertempuran Surabaya 10 November 1945 menjadi simbol keberanian rakyat mempertahankan kemerdekaan.' },
+                    { topic: 'UMUM • KEGIATAN EKONOMI', visual: '🌾 🏭 🛒', text: 'Kegiatan menyalurkan barang hasil produksi dari pabrik atau petani kepada konsumen disebut ...', options: ['Distribusi', 'Produksi', 'Konsumsi', 'Investasi'], answer: 'Distribusi', explain: 'Produksi menghasilkan barang, distribusi menyalurkan barang, dan konsumsi menggunakan barang.' },
+                    { topic: 'UMUM • ZONA WAKTU INDONESIA', visual: '🕒', text: 'Wilayah Indonesia dibagi menjadi 3 zona waktu, yaitu ...', options: ['WIB, WITA, dan WIT', 'WIB, WIM, dan WIT', 'WIA, WIB, dan WIC', 'WITA, WITB, dan WITC'], answer: 'WIB, WITA, dan WIT', explain: 'Indonesia memiliki Waktu Indonesia Barat (WIB), Waktu Indonesia Tengah (WITA), dan Waktu Indonesia Timur (WIT).' }
+                ]
+            }
+        };
+
+        /**
+         * 4. STATE MANAGEMENT & LOCAL STORAGE PERSISTENCE
+         */
+        const Storage = {
+            KEY: 'pulau_ilmu_save_v1',
+
+            defaultState() {
+                return {
+                    character: 'leo',
+                    grade: 1,
+                    points: 0,
+                    stars: {
+                        math: [0, 0, 0],
+                        lang: [0, 0, 0],
+                        sci: [0, 0, 0],
+                        gk: [0, 0, 0]
+                    },
+                    achievements: [],
+                    sessionsCompleted: 0
+                };
+            },
+
+            load() {
+                try {
+                    const raw = localStorage.getItem(this.KEY);
+                    if (!raw) return this.defaultState();
+                    const parsed = JSON.parse(raw);
+                    return { ...this.defaultState(), ...parsed };
+                } catch (e) {
+                    return this.defaultState();
+                }
+            },
+
+            save(state) {
+                try {
+                    localStorage.setItem(this.KEY, JSON.stringify(state));
+                } catch (e) {
+                    // Fallback aman jika storage penuh/dibatasi browser
+                }
+            },
+
+            reset() {
+                try {
+                    localStorage.removeItem(this.KEY);
+                } catch (e) {}
+                return this.defaultState();
+            }
+        };
+
+        /**
+         * 5. MAIN APPLICATION CONTROLLER (UI, SCREENS, MODALS)
+         */
+        const App = {
+            state: Storage.load(),
+            selectedIslandId: null,
+
+            init() {
+                this.renderCharacters();
+                this.renderGrades();
+                this.updateHUD();
+                this.renderAchievements();
+            },
+
+            getTotalStars() {
+                let total = 0;
+                Object.values(this.state.stars).forEach(arr => {
+                    arr.forEach(s => total += s);
+                });
+                return total;
+            },
+
+            updateHUD() {
+                const charObj = CHARACTERS.find(c => c.id === this.state.character) || CHARACTERS[0];
+                document.getElementById('hud-avatar').textContent = charObj.avatar;
+                document.getElementById('hud-grade').textContent = `Kelas ${this.state.grade}`;
+                document.getElementById('hud-stars').textContent = this.getTotalStars();
+                document.getElementById('hud-points').textContent = this.state.points;
+                document.getElementById('home-ach-count').textContent = `${this.state.achievements.length}/${ACHIEVEMENTS.length}`;
+
+                // Update Map Island Star Counters
+                ['math', 'lang', 'sci', 'gk'].forEach(isl => {
+                    const sum = this.state.stars[isl].reduce((a, b) => a + b, 0);
+                    const el = document.getElementById(`stars-island-${isl}`);
+                    if (el) el.textContent = `⭐ ${sum} / 9`;
+                });
+
+                const mapGradeLbl = document.getElementById('map-grade-label');
+                if (mapGradeLbl) mapGradeLbl.textContent = `Kelas ${this.state.grade} SD`;
+            },
+
+            switchScreen(screenId) {
+                document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+                const target = document.getElementById(screenId);
+                if (target) target.classList.add('active');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            },
+
+            goHome() {
+                AudioFX.playClick();
+                this.updateHUD();
+                this.switchScreen('screen-home');
+            },
+
+            goToSetup() {
+                AudioFX.playClick();
+                this.renderCharacters();
+                this.renderGrades();
+                this.switchScreen('screen-setup');
+            },
+
+            goToMap() {
+                AudioFX.playClick();
+                this.updateHUD();
+                document.getElementById('level-drawer').style.display = 'none';
+                this.switchScreen('screen-map');
+            },
+
+            renderCharacters() {
+                const grid = document.getElementById('char-grid');
+                grid.innerHTML = CHARACTERS.map(c => `
+                    <div class="char-card ${this.state.character === c.id ? 'selected' : ''}" onclick="App.pickCharacter('${c.id}')">
+                        <span class="char-avatar">${c.avatar}</span>
+                        <div class="char-name">${c.name}</div>
+                        <div class="char-role">${c.role}</div>
+                    </div>
+                `).join('');
+            },
+
+            pickCharacter(id) {
+                AudioFX.playClick();
+                this.state.character = id;
+                Storage.save(this.state);
+                this.renderCharacters();
+                this.updateHUD();
+            },
+
+            renderGrades() {
+                const grid = document.getElementById('grade-grid');
+                grid.innerHTML = GRADES.map(g => `
+                    <div class="grade-btn ${this.state.grade === g.grade ? 'selected' : ''}" onclick="App.pickGrade(${g.grade})">
+                        <span class="grade-num">${g.label}</span>
+                        <span class="grade-age">${g.age}</span>
+                    </div>
+                `).join('');
+            },
+
+            pickGrade(grade) {
+                AudioFX.playClick();
+                this.state.grade = grade;
+                Storage.save(this.state);
+                this.renderGrades();
+                this.updateHUD();
+            },
+
+            selectIsland(islandId) {
+                AudioFX.playClick();
+                this.selectedIslandId = islandId;
+                const meta = ISLAND_META[islandId];
+                const drawer = document.getElementById('level-drawer');
+                document.getElementById('selected-island-title').textContent = `${meta.icon} ${meta.name} – Pilih Level`;
+
+                const levelInfos = [
+                    { lvl: 1, title: 'Level 1: Pemula', desc: 'Tantangan Dasar' },
+                    { lvl: 2, title: 'Level 2: Petualang', desc: 'Tantangan Menengah' },
+                    { lvl: 3, title: 'Level 3: Juara Pulau', desc: 'Tantangan Mahir' }
+                ];
+
+                const starsArr = this.state.stars[islandId];
+                document.getElementById('level-pills').innerHTML = levelInfos.map((info, idx) => {
+                    const earned = starsArr[idx] || 0;
+                    const starStr = '⭐'.repeat(earned) + '☆'.repeat(3 - earned);
+                    return `
+                        <div class="level-btn" onclick="GameEngine.start('${islandId}', ${info.lvl})">
+                            <span class="lvl-badge">${info.title}</span>
+                            <span class="lvl-desc">${info.desc}</span>
+                            <span class="lvl-stars">${starStr}</span>
+                        </div>
+                    `;
+                }).join('');
+
+                drawer.style.display = 'block';
+                drawer.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            },
+
+            confirmQuitGame() {
+                AudioFX.playClick();
+                this.goToMap();
+            },
+
+            renderAchievements() {
+                const list = document.getElementById('achievement-list');
+                list.innerHTML = ACHIEVEMENTS.map(a => {
+                    const unlocked = this.state.achievements.includes(a.id);
+                    return `
+                        <div class="ach-item ${unlocked ? 'unlocked' : ''}">
+                            <div class="ach-icon">${a.icon}</div>
+                            <div class="ach-info">
+                                <h4>${a.title} ${unlocked ? '✅' : '🔒'}</h4>
+                                <p>${a.desc}</p>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            },
+
+            openModal(id) {
+                AudioFX.playClick();
+                if (id === 'modal-achievements') this.renderAchievements();
+                document.getElementById(id).classList.add('open');
+            },
+
+            closeModal(id) {
+                AudioFX.playClick();
+                document.getElementById(id).classList.remove('open');
+            },
+
+            closeModalOnOutside(e, id) {
+                if (e.target.id === id) this.closeModal(id);
+            },
+
+            askResetProgress() {
+                AudioFX.playClick();
+                document.getElementById('reset-confirm-box').style.display = 'block';
+            },
+
+            confirmResetProgress() {
+                AudioFX.playClick();
+                this.state = Storage.reset();
+                this.updateHUD();
+                this.renderAchievements();
+                document.getElementById('reset-confirm-box').style.display = 'none';
+                this.closeModal('modal-parent-guide');
+                this.goHome();
+            }
+        };
+
+        /**
+         * 6. GAMEPLAY ENGINE (10 QUESTIONS SESSION, SCORING, STREAK, ACHIEVEMENTS)
+         */
+        const GameEngine = {
+            island: 'math',
+            level: 1,
+            questions: [],
+            currentIndex: 0,
+            correctCount: 0,
+            sessionPoints: 0,
+            streak: 0,
+            maxStreak: 0,
+            answered: false,
+
+            start(island, level) {
+                AudioFX.playClick();
+                this.island = island;
+                this.level = level;
+                this.questions = CurriculumEngine.buildSession(island, App.state.grade, level);
+                this.currentIndex = 0;
+                this.correctCount = 0;
+                this.sessionPoints = 0;
+                this.streak = 0;
+                this.maxStreak = 0;
+                this.answered = false;
+
+                const charObj = CHARACTERS.find(c => c.id === App.state.character) || CHARACTERS[0];
+                const meta = ISLAND_META[island];
+                document.getElementById('game-companion-avatar').textContent = charObj.avatar;
+                document.getElementById('game-story-prompt').textContent = `${charObj.name}: "${meta.storyIntro}"`;
+
+                App.switchScreen('screen-game');
+                this.renderQuestion();
+            },
+
+            replayLevel() {
+                this.start(this.island, this.level);
+            },
+
+            renderQuestion() {
+                this.answered = false;
+                const q = this.questions[this.currentIndex];
+                const total = this.questions.length;
+
+                // Update Progress Bar & Counters
+                const pct = ((this.currentIndex) / total) * 100;
+                document.getElementById('quiz-progress-bar').style.width = `${Math.max(10, pct)}%`;
+                document.getElementById('quiz-counter').textContent = `Soal ${this.currentIndex + 1} / ${total}`;
+                document.getElementById('quiz-streak').textContent = `🔥 ${this.streak}x`;
+
+                // Render Question Content
+                document.getElementById('question-topic').textContent = q.topic;
+                document.getElementById('question-visual').textContent = q.visual || '✨';
+                document.getElementById('question-text').textContent = q.text;
+
+                // Hide Feedback Panel
+                const fbPanel = document.getElementById('feedback-panel');
+                fbPanel.classList.remove('show', 'is-correct', 'is-wrong');
+
+                // Render Options
+                const letters = ['A', 'B', 'C', 'D'];
+                const grid = document.getElementById('options-grid');
+                grid.innerHTML = q.options.map((opt, idx) => `
+                    <button class="option-btn" onclick="GameEngine.submitAnswer(this, ${idx})">
+                        <span class="option-letter">${letters[idx]}</span>
+                        <span>${opt}</span>
+                    </button>
+                `).join('');
+            },
+
+            submitAnswer(btnEl, optionIndex) {
+                if (this.answered) return;
+                this.answered = true;
+
+                const q = this.questions[this.currentIndex];
+                const chosen = q.options[optionIndex];
+                const isCorrect = chosen === q.answer;
+
+                const allBtns = document.querySelectorAll('.option-btn');
+                allBtns.forEach((b, idx) => {
+                    b.disabled = true;
+                    if (q.options[idx] === q.answer) {
+                        b.classList.add('correct');
+                    }
+                });
+
+                const fbPanel = document.getElementById('feedback-panel');
+                const fbTitle = document.getElementById('feedback-title');
+                const fbExplain = document.getElementById('feedback-explain');
+                const nextBtn = document.getElementById('btn-next-question');
+
+                if (isCorrect) {
+                    AudioFX.playCorrect();
+                    btnEl.classList.add('correct');
+                    this.correctCount++;
+                    this.streak++;
+                    if (this.streak > this.maxStreak) this.maxStreak = this.streak;
+
+                    const bonus = this.streak >= 3 ? 5 : 0;
+                    this.sessionPoints += (10 + bonus);
+
+                    fbPanel.classList.add('show', 'is-correct');
+                    fbTitle.textContent = bonus > 0
+                        ? `🎉 Luar Biasa! Jawaban Benar (+${10 + bonus} Poin Beruntun!)`
+                        : '🎉 Hebat Sekali! Jawabanmu Benar (+10 Poin)';
+                } else {
+                    AudioFX.playWrong();
+                    btnEl.classList.add('wrong');
+                    this.streak = 0;
+
+                    fbPanel.classList.add('show', 'is-wrong');
+                    fbTitle.textContent = `💡 Hampir Tepat! Jawaban yang benar adalah "${q.answer}"`;
+                }
+
+                document.getElementById('quiz-streak').textContent = `🔥 ${this.streak}x`;
+                fbExplain.innerHTML = `<strong>Penjelasan:</strong> ${q.explain}`;
+
+                nextBtn.textContent = (this.currentIndex === this.questions.length - 1)
+                    ? 'Lihat Hasil Petualangan 🏆'
+                    : 'Tantangan Berikutnya ➡️';
+
+                fbPanel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            },
+
+            nextQuestion() {
+                AudioFX.playClick();
+                if (this.currentIndex < this.questions.length - 1) {
+                    this.currentIndex++;
+                    this.renderQuestion();
+                } else {
+                    this.finishSession();
+                }
+            },
+
+            finishSession() {
+                AudioFX.playVictory();
+                document.getElementById('quiz-progress-bar').style.width = '100%';
+
+                const total = this.questions.length;
+                const accuracy = Math.round((this.correctCount / total) * 100);
+
+                // Hitung Bintang (1 - 3 Bintang)
+                let starsEarned = 1;
+                if (this.correctCount >= 9) starsEarned = 3;
+                else if (this.correctCount >= 6) starsEarned = 2;
+
+                // Simpan Progres ke State
+                App.state.points += this.sessionPoints;
+                App.state.sessionsCompleted += 1;
+
+                const prevStars = App.state.stars[this.island][this.level - 1] || 0;
+                if (starsEarned > prevStars) {
+                    App.state.stars[this.island][this.level - 1] = starsEarned;
+                }
+
+                // Cek Achievement Baru
+                const newlyUnlocked = this.evaluateAchievements();
+                Storage.save(App.state);
+                App.updateHUD();
+
+                // Update Result Screen UI
+                const meta = ISLAND_META[this.island];
+                const charObj = CHARACTERS.find(c => c.id === App.state.character) || CHARACTERS[0];
+
+                document.getElementById('result-mascot').textContent = starsEarned === 3 ? '👑' : charObj.avatar;
+                document.getElementById('result-headline').textContent =
+                    starsEarned === 3 ? 'Sempurna! Juara Pulau!' :
+                    starsEarned === 2 ? 'Kerja Bagus, Petualang!' : 'Terus Semangat Belajar!';
+
+                document.getElementById('result-subheadline').textContent =
+                    `Kamu menyelesaikan ${meta.name} (Level ${this.level} • Kelas ${App.state.grade} SD)`;
+
+                document.getElementById('result-stars').textContent =
+                    '⭐'.repeat(starsEarned) + '☆'.repeat(3 - starsEarned);
+
+                document.getElementById('res-correct').textContent = `${this.correctCount} / ${total}`;
+                document.getElementById('res-score').textContent = `+${this.sessionPoints}`;
+                document.getElementById('res-accuracy').textContent = `${accuracy}%`;
+
+                const achBanner = document.getElementById('new-achievement-alert');
+                if (newlyUnlocked) {
+                    achBanner.style.display = 'block';
+                    document.getElementById('new-achievement-name').textContent = newlyUnlocked.title;
+                } else {
+                    achBanner.style.display = 'none';
+                }
+
+                App.switchScreen('screen-result');
+                if (starsEarned >= 2) ConfettiFX.launch();
+            },
+
+            evaluateAchievements() {
+                const unlock = (id) => {
+                    if (!App.state.achievements.includes(id)) {
+                        App.state.achievements.push(id);
+                        return ACHIEVEMENTS.find(a => a.id === id);
+                    }
+                    return null;
+                };
+
+                let fresh = null;
+                if (App.state.sessionsCompleted >= 1) fresh = unlock('first_step') || fresh;
+                if (this.correctCount === 10) fresh = unlock('perfect_score') || fresh;
+                if (this.maxStreak >= 5) fresh = unlock('streak_5') || fresh;
+
+                const sum = (isl) => App.state.stars[isl].reduce((a, b) => a + b, 0);
+                if (sum('math') >= 3) fresh = unlock('math_explorer') || fresh;
+                if (sum('lang') >= 3) fresh = unlock('lang_explorer') || fresh;
+                if (sum('sci') >= 3) fresh = unlock('sci_explorer') || fresh;
+                if (sum('gk') >= 3) fresh = unlock('gk_explorer') || fresh;
+                if (App.getTotalStars() >= 15) fresh = unlock('star_collector') || fresh;
+
+                return fresh;
+            }
+        };
+
+        /**
+         * 7. CONFETTI CELEBRATION ANIMATION
+         */
+        const ConfettiFX = {
+            animId: null,
+            launch() {
+                if (this.animId) cancelAnimationFrame(this.animId);
+                const canvas = document.getElementById('confetti-canvas');
+                const ctx = canvas.getContext('2d');
+                canvas.width = window.innerWidth;
+                canvas.height = window.innerHeight;
+
+                const colors = ['#f59e0b', '#10b981', '#3b82f6', '#ef4444', '#8b5cf6', '#facc15'];
+                const pieces = Array.from({ length: 85 }, () => ({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * -canvas.height,
+                    w: Math.random() * 10 + 6,
+                    h: Math.random() * 10 + 6,
+                    color: colors[Math.floor(Math.random() * colors.length)],
+                    vy: Math.random() * 4 + 2.5,
+                    vx: (Math.random() - 0.5) * 3,
+                    rot: Math.random() * 360,
+                    vrot: (Math.random() - 0.5) * 8
+                }));
+
+                let frames = 0;
+                const animate = () => {
+                    frames++;
+                    ctx.clearRect(0, 0, canvas.width, canvas.height);
+                    pieces.forEach(p => {
+                        p.x += p.vx;
+                        p.y += p.vy;
+                        p.rot += p.vrot;
+                        ctx.save();
+                        ctx.translate(p.x, p.y);
+                        ctx.rotate((p.rot * Math.PI) / 180);
+                        ctx.fillStyle = p.color;
+                        ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+                        ctx.restore();
+                    });
+
+                    if (frames < 160) {
+                        this.animId = requestAnimationFrame(animate);
+                    } else {
+                        ctx.clearRect(0, 0, canvas.width, canvas.height);
+                        this.animId = null;
+                    }
+                };
+                animate();
+            }
+        };
+
+        window.addEventListener('resize', () => {
+            const canvas = document.getElementById('confetti-canvas');
+            if (canvas) {
+                canvas.width = window.innerWidth;
+                canvas.height = window.innerHeight;
+            }
+        });
+
+        // Initialize Game on Window Load
+        window.addEventListener('DOMContentLoaded', () => {
+            App.init();
+        });
+    </script>
+</body>
+</html>
